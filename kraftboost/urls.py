@@ -1,0 +1,9 @@
+
+from django.contrib import admin
+from django.urls import path, include
+from .views import IndexApiView
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', IndexApiView.as_view(), name="Index")
+]
