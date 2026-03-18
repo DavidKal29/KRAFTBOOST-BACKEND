@@ -25,3 +25,53 @@ class HomeProductsApiView(APIView):
         except Exception as err:
             print(err)
             return Response({'error':'Error interno en la ruta /products/homeProducts'}, status=500)
+
+
+class ShopProductsApiView(APIView):
+    def get(self,request):
+        try:
+            import math 
+            
+            try:
+                page = int(request.GET.get('page',"1"))
+
+                if page < 1:
+                    return Response({'error':'El número de página debe ser mínimo 1'}, status=400)
+
+            except:
+                return Response({'error':'El número de página debe ser un entero'}, status=400)
+
+            limit = 12
+            offset = 12 * (int(page) - 1)
+
+            allProducts = Product.objects.all().order_by('-created_at')
+            totalProducts = allProducts.count()
+
+            totalPages = math.ceil(totalProducts/limit)
+
+            if page > totalPages:
+                return Response(
+                    {
+                        'error':'Número de página es superior al número máximo de páginas', 
+                        'totalPages':totalPages
+                    }, 
+                    status=400
+                )
+
+            products = allProducts[offset:(offset + limit)]
+
+            productsSerializer = ProductCardSerializer(products, many=True)
+
+            return Response(
+                {
+                    'products':productsSerializer.data,
+                    'totalPages':totalPages,
+                    'page':int(page)
+                },
+                status=200
+            )
+
+
+        except Exception as err:
+            print(err)
+            return Response({'error':'Error interno en la ruta /products/shopProducts'}, status=500)
