@@ -6,9 +6,9 @@ from .models import Category, Product
 class HomeProductsApiView(APIView):
     def get(self,request):
         try:
-            newProducts = Product.objects.all().order_by('-created_at')[:8]
+            newProducts = Product.objects.all().order_by('-created_at', '-id')[:8]
             categories = Category.objects.all()
-            popularProducts = Product.objects.all().order_by('-sales')[:8]
+            popularProducts = Product.objects.all().order_by('-sales', '-id')[:8]
 
             newProductsSerializer = ProductCardSerializer(newProducts, many=True)
             categoriesSerializer = CategorySerializer(categories, many=True)
@@ -44,7 +44,7 @@ class ShopProductsApiView(APIView):
             limit = 12
             offset = 12 * (int(page) - 1)
 
-            allProducts = Product.objects.all().order_by('-created_at')
+            allProducts = Product.objects.all().order_by('-created_at', '-id')
             totalProducts = allProducts.count()
 
             totalPages = math.ceil(totalProducts/limit)
