@@ -1,7 +1,8 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .serializers import CategorySerializer, ProductCardSerializer
-from .models import Category, Product
+from .serializers import CategorySerializer, ProductCardSerializer, BrandSerializer
+from .models import Category, Product, Brand
+from .constants import prices
 
 class HomeProductsApiView(APIView):
     def get(self,request):
@@ -75,3 +76,26 @@ class ShopProductsApiView(APIView):
         except Exception as err:
             print(err)
             return Response({'error':'Error interno en la ruta /products/shopProducts'}, status=500)
+
+
+class ProductFiltersApiView(APIView):
+    def get(self,request):
+        try:
+            brands = Brand.objects.all()
+            categories = Category.objects.all()
+
+            brandsSerializer = BrandSerializer(brands, many=True)
+            categoriesSerializer = CategorySerializer(categories, many=True)
+
+            return Response(
+                {
+                    'brands': brandsSerializer.data,
+                    'categories': categoriesSerializer.data,
+                    'prices': prices
+                }
+                ,status=200
+            )
+        
+        except Exception as err:
+                print(err)
+                return Response({'error':'Error interno en la ruta /products/productFilters'}, status=500)
