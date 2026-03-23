@@ -39,14 +39,51 @@ class ShopProductsApiView(APIView):
                 if page < 1:
                     return Response({'error':'El número de página debe ser mínimo 1'}, status=400)
 
-            except:
+            except ValueError:
                 return Response({'error':'El número de página debe ser un entero'}, status=400)
 
             limit = 12
             offset = 12 * (int(page) - 1)
 
-            allProducts = Product.objects.all().order_by('-created_at', '-id')
+            filters = {}
+
+            order = request.GET.get('order','created_at')
+            
+            if order != 'created_at' and order != 'sales':
+                order = 'created_at'
+
+            try:
+                category_id = int(request.GET.get('category_id',0))
+                brand_id = int(request.GET.get('brand_id',0))
+
+                if category_id >= 1:
+                    filters['category_id'] = category_id
+                
+                if brand_id >= 1:
+                    filters['brand_id'] = brand_id
+            except ValueError:
+                return Response({'error':'category_id y brand_id deben ser números enteros'},status=400)
+            
+            price = request.GET.get('price',0)
+
+            if price not in prices.keys() and price != 0:
+                return Response({'error':'El precio no está dentro del rango de precios estipulado por la API (/prices)'})
+            
+            elif price in prices.keys():
+                min_price = float(price.split('-')[0])
+                max_price = float(price.split('-')[1])
+
+                filters['price__gte'] = min_price
+                filters['price__lte'] = max_price
+
+            allProducts = Product.objects.filter(**filters).order_by('-' + order, '-id')
             totalProducts = allProducts.count()
+
+            if totalProducts == 0:
+                return Response(
+                    {'error':'No se han encontrado productos con esas características'}, 
+                    status=404
+                )
 
             totalPages = math.ceil(totalProducts/limit)
 
