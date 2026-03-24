@@ -11,3 +11,5 @@ prices={
     "99.99-200":"100€ - 200€",
     "199.99-400":"200€ - 400€"
 }
+
+categories = ['barras', 'mancuernas', 'kettlebells', 'estructuras', 'discos', 'gomas', 'agarres', 'bancos']

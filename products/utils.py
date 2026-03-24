@@ -82,3 +82,54 @@ def process_search(search, categories):
         terms = [t for t in terms if t != 'kg']
 
     return terms
+
+from django.db.models import Q
+
+def filter_search_products(search, categories, queryset):
+    # Procesar search
+    terms = process_search(search, categories)
+
+    # Inicializamos listas por grupos
+    words = []
+    brands = []
+    materials = []
+    numbers = []
+    kilos = []
+
+    # Clasificar cada término en su grupo
+    for term in terms:
+        if term.isdigit():
+            numbers.append(term)
+        else:
+            try:
+                float(term)
+                numbers.append(term)
+            except ValueError:
+                if term == 'kg':
+                    kilos.append(term)
+                elif term in ['domyos','maniak','corength','e-series','kraftboost','tunturi']:
+                    brands.append(term)
+                elif term in ['inclinado','plano','abierto','cuerda','metal','neutro','unilateral','estrecho','gironda','hierro','goma','metalico']:
+                    materials.append(term)
+                else:
+                    words.append(term)
+
+    final_queryset = queryset
+
+    # Función que irá añadiendo filtros(agrupados con ors) a la queryset
+    def make_q_terms(qs,list):
+        q_term = Q()
+        for i in list:
+            q_term = q_term | Q(name__icontains=i)
+        qs = qs.filter(q_term)
+
+        return qs
+    
+    #Añadimos los filtros a todos los tipos de palabras que podria buscar el usuario
+    final_queryset = make_q_terms(final_queryset,words)
+    final_queryset = make_q_terms(final_queryset,brands)
+    final_queryset = make_q_terms(final_queryset,materials)
+    final_queryset = make_q_terms(final_queryset,numbers)
+    final_queryset = make_q_terms(final_queryset,kilos)
+
+    return final_queryset
