@@ -1,0 +1,84 @@
+import unidecode
+
+def process_search(search, categories):
+
+    # Normalizar texto: quitar espacios, pasar a minúsculas y quitar tildes
+    search = unidecode.unidecode(search.strip().lower())
+    search = ' '.join(search.split())
+
+    # Dividir en palabras
+    terms = search.split()
+
+    for i in range(len(terms)):
+        # Palabras que indican kilos
+        if ('kilo' in terms[i] or 'kg' in terms[i]) and terms[i].isalpha():
+            terms[i] = 'kg'
+
+        # Kilos pegados a números (20kg, 5kilos)
+        if ('kilo' in terms[i] or 'kg' in terms[i]) and not terms[i].isalpha() and not terms[i].isdigit():
+            numbers = []
+            number = ''
+            for p in terms[i]:
+                if p.isdigit() or p == '.':
+                    number += p
+                else:
+                    numbers.append(number)
+                    number = ''
+            numbers.append(number)
+            terms.extend(numbers)
+            terms[i] = ''
+
+        # Reemplazar comas por puntos para floats
+        terms[i] = terms[i].replace(',', '.')
+
+    # Limpiar términos de caracteres raros
+    for i in range(len(terms)):
+        try:
+            float(terms[i])
+        except:
+            if not terms[i].isalnum():
+                terms[i] = ''.join([c for c in terms[i] if c.isalnum()])
+
+    # Reglas de corrección de términos
+    rules = {
+        'rodilleras': ['rodill'],
+        'coderas': ['cod'],
+        'estructura': ['maquina'],
+        'gorilla': ['gorila'],
+        'inclinado': ['inclinado'],
+        'plano': ['plano'],
+        'banco': ['banca'],
+        'agarre': ['agarre', 'ganch', 'agarra'],
+        'banda': ['liga','elastic'],
+        'topes': ['tope','cierre','seguro','seguridad'],
+        'mancuerna': ['pesa','mancu'],
+        'kettlebell': ['ruso', 'rusa','ketlebel']
+    }
+
+    # Aplicar reglas a cada término
+    for i in range(len(terms)):
+        for new_value, patterns in rules.items():
+            for pattern in patterns:
+                if pattern in terms[i]:
+                    terms[i] = new_value
+                    break
+
+    # Ajustar según categorías (poner en singular)
+    for i in range(len(terms)):
+        for category in categories:
+            if terms[i] == category.lower():
+                terms[i] = category.lower()[:-1]
+
+    # Eliminar palabras vacías o irrelevantes
+    stop_words = ['', 'de','o','en','la','el','los','las','y','a','para','por','con','un','una','unos','unas']
+    for i in range(len(terms)-1, -1, -1):
+        if terms[i] in stop_words:
+            del terms[i]
+
+    # Verificar si hay números
+    has_numbers = any(t.isdigit() or t.replace('.', '', 1).isdigit() for t in terms)
+    if has_numbers:
+        # Si hay números, eliminamos 'kg' para no filtrar de más
+        terms = [t for t in terms if t != 'kg']
+
+    return terms
