@@ -2,7 +2,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import CategorySerializer, ProductCardSerializer, BrandSerializer
 from .models import Category, Product, Brand
-from .constants import prices
+from .constants import prices, categories
+from .utils import filter_search_products
 
 class HomeProductsApiView(APIView):
     def get(self,request):
@@ -76,8 +77,14 @@ class ShopProductsApiView(APIView):
                 filters['price__gte'] = min_price
                 filters['price__lte'] = max_price
 
-            allProducts = Product.objects.filter(**filters).order_by('-' + order, '-id')
-            totalProducts = allProducts.count()
+            queryset = Product.objects.filter(**filters).order_by('-' + order, '-id')
+
+            search = request.GET.get('search','')
+
+            if search:
+                queryset = filter_search_products(search, categories, queryset)
+
+            totalProducts = queryset.count()
 
             if totalProducts == 0:
                 return Response(
@@ -96,7 +103,7 @@ class ShopProductsApiView(APIView):
                     status=400
                 )
 
-            products = allProducts[offset:(offset + limit)]
+            products = queryset[offset:(offset + limit)]
 
             productsSerializer = ProductCardSerializer(products, many=True)
 

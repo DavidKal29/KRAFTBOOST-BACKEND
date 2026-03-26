@@ -117,19 +117,27 @@ def filter_search_products(search, categories, queryset):
     final_queryset = queryset
 
     # Función que irá añadiendo filtros(agrupados con ors) a la queryset
-    def make_q_terms(qs,list):
-        q_term = Q()
-        for i in list:
-            q_term = q_term | Q(name__icontains=i)
-        qs = qs.filter(q_term)
+    def make_q_terms(qs, term_list, is_number=False):
+        if not term_list:
+            return qs
 
-        return qs
+        q_term = Q()
+
+        for i in term_list:
+            if is_number:
+                valor = " {}kg".format(i)
+            else:
+                valor = i
+
+            q_term = q_term | Q(name__icontains=valor)
+
+        return qs.filter(q_term)
     
     #Añadimos los filtros a todos los tipos de palabras que podria buscar el usuario
     final_queryset = make_q_terms(final_queryset,words)
     final_queryset = make_q_terms(final_queryset,brands)
     final_queryset = make_q_terms(final_queryset,materials)
-    final_queryset = make_q_terms(final_queryset,numbers)
+    final_queryset = make_q_terms(final_queryset,numbers,is_number=True)
     final_queryset = make_q_terms(final_queryset,kilos)
 
     return final_queryset
