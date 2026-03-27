@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .serializers import CategorySerializer, ProductCardSerializer, BrandSerializer
+from .serializers import CategorySerializer, ProductCardSerializer, BrandSerializer, ProductInfoSerializer
 from .models import Category, Product, Brand
 from .constants import prices, categories
 from .utils import filter_search_products
@@ -143,3 +143,21 @@ class ProductFiltersApiView(APIView):
         except Exception as err:
                 print(err)
                 return Response({'error':'Error interno en la ruta /products/productFilters'}, status=500)
+        
+
+
+class ProductInfoApiView(APIView):
+    def get(self,request,product_name):
+        try:
+            product = Product.objects.filter(name=product_name).first()
+
+            if not product:
+                return Response({'error':'No se han encontrado ningún producto con ese nombre'}, status=404)
+            
+            productSerializer = ProductInfoSerializer(product)
+            
+            return Response({'product':productSerializer.data},status=200)
+        
+        except Exception as err:
+                print(err)
+                return Response({'error':'Error interno en la ruta /products/productInfo'}, status=500)
