@@ -68,7 +68,10 @@ class ShopProductsApiView(APIView):
             price = request.GET.get('price',0)
 
             if price not in prices.keys() and price != 0:
-                return Response({'error':'El precio no está dentro del rango de precios estipulado por la API (/prices)'})
+                return Response(
+                    {'error':'El precio no está dentro del rango de precios estipulado por la API (/prices)'}, 
+                    status=400
+                )
             
             elif price in prices.keys():
                 min_price = float(price.split('-')[0])
