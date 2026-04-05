@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from utils import validate_password
+from .utils import validate_password
 
 class UserRegisterSerializer(serializers.Serializer):
     name =  serializers.CharField(
