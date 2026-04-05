@@ -43,7 +43,7 @@ class UserRegisterSerializer(serializers.Serializer):
         max_length=150, 
         required=True,
         error_messages={
-            'max_length': 'Máximo 25 caracteres en el email',
+            'max_length': 'Máximo 150 caracteres en el email',
             'min_length': 'Mínimo 2 caracteres en el email',
             'invalid': 'EL email debe ser válido',
             'required': 'El email es obligatorio',
@@ -92,6 +92,46 @@ class UserRegisterSerializer(serializers.Serializer):
 
         return data
         
+
+class UserLoginSerializer(serializers.Serializer):
+    email =  serializers.EmailField(
+        min_length=10, 
+        max_length=150, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 150 caracteres en el email',
+            'min_length': 'Mínimo 2 caracteres en el email',
+            'invalid': 'EL email debe ser válido',
+            'required': 'El email es obligatorio',
+            'blank': 'El email no puede estar en blanco',
+        }
+    )
+
+    password =  serializers.CharField(
+        min_length=8, 
+        max_length=255, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 255 caracteres en la contraseña',
+            'min_length': 'Mínimo 8 caracteres en la contraseña',
+            'required': 'La contraseña es obligatoria',
+            'blank': 'La contraseña no puede estar en blanco',
+        }
+    )
+
+    def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, str):
+                value = ''.join(value.split()).strip()
+
+                if key != 'password':
+                    value = value.lower()
+
+                data[key] = value
+
+        return data
+
+
     
     
 

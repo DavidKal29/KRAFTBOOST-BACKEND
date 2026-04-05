@@ -1,9 +1,9 @@
 from django.shortcuts import render
 from rest_framework.views import APIView
-from .serializers import UserRegisterSerializer
+from .serializers import UserRegisterSerializer, UserLoginSerializer
 from rest_framework.response import Response
 from .models import User
-from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import make_password, check_password
 from django.db.models import Q
 
 class RegisterApiView(APIView):
@@ -46,6 +46,42 @@ class RegisterApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /accounts/register'},status=500)
+            
+
+
+
+class LoginApiView(APIView):
+    def post(self,request):
+        try:
+            serializer = UserLoginSerializer(data=request.data)
+
+            if not serializer.is_valid():
+                first_key = list(serializer.errors.keys())[0]
+                first_error = serializer.errors[first_key][0]
+
+                return Response({'error':first_error},status=400)
+            
+            email = request.data.get('email')
+            password = request.data.get('password')
+
+            user_exists = User.objects.filter(email=email).first()
+
+            if user_exists:
+
+                password_equals = check_password(password, user_exists.password)
+
+                if password_equals:
+                    return Response({'success':'Sesión iniciada con éxito'},status=200)
+                else:
+                    return Response({'error':'No se han encontrado una cuenta con esas credenciales'},status=404)
+                
+            return Response({'error':'No se han encontrado una cuenta con esas credenciales'},status=404)
+
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/login'},status=500)
             
 
 
