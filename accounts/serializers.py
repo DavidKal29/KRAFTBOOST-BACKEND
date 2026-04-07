@@ -155,9 +155,45 @@ class UserForgotPasswordSerializer(serializers.Serializer):
         return data
 
 
+class UserChangePasswordSerializer(serializers.Serializer):
 
+    password =  serializers.CharField(
+        min_length=8, 
+        max_length=255, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 255 caracteres en la contraseña',
+            'min_length': 'Mínimo 8 caracteres en la contraseña',
+            'required': 'La contraseña es obligatoria',
+            'blank': 'La contraseña no puede estar en blanco',
+        }
+    )
 
+    confirm_password =  serializers.CharField(
+        min_length=8, 
+        max_length=255, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 255 caracteres en la contraseña',
+            'min_length': 'Mínimo 8 caracteres en la contraseña',
+            'required': 'La contraseña es obligatoria',
+            'blank': 'La contraseña no puede estar en blanco',
+        }
+    )
 
+    def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, str):
+                value = ''.join(value.split()).strip()
+
+                data[key] = value
+
+        validate_password(data['password'])
+
+        if data['password'] != data['confirm_password']:
+            raise serializers.ValidationError('Las contraseñas no coinciden')
+
+        return data
     
     
 

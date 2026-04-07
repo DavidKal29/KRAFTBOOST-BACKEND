@@ -1,5 +1,5 @@
 from rest_framework.views import APIView
-from .serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer
+from .serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
 from rest_framework.response import Response
 from .models import User
 from django.contrib.auth.hashers import make_password, check_password
@@ -8,6 +8,7 @@ from kraftboost.settings import FRONTEND_URL
 from kraftboost.Brevo.MailSender import MailSender
 import jwt
 import os
+from datetime import datetime,timedelta,timezone
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -70,9 +71,7 @@ class LoginApiView(APIView):
 
             if user_exists:
 
-                password_equals = check_password(password, user_exists.password)
-
-                if password_equals:
+                if check_password(password, user_exists.password):
                     return Response({'success':'Sesión iniciada con éxito'},status=200)
                 else:
                     return Response({'error':'No se han encontrado una cuenta con esas credenciales'},status=404)
@@ -105,7 +104,10 @@ class ForgotPasswordApiView(APIView):
             if user_exists:
 
                 token = jwt.encode(
-                    payload={'email':user_exists.email},
+                    payload={
+                        'email':user_exists.email, 
+                        'exp':datetime.now(timezone.utc) + timedelta(minutes=1)
+                    },
                     key=os.getenv('JWT_SECRET_KEY_RESET_PASSWORD'),
                     algorithm='HS256'
                 )
@@ -123,7 +125,63 @@ class ForgotPasswordApiView(APIView):
         except Exception as error:
             print(error)
 
-            return Response({'error':'Error interno en /accounts/login'},status=500)
+            return Response({'error':'Error interno en /accounts/forgotPassword'},status=500)
+        
+
+class ChangePasswordApiView(APIView):
+    def post(self,request,token):
+        try:
+            serializer = UserChangePasswordSerializer(data=request.data)
+
+            if not serializer.is_valid():
+                first_key = list(serializer.errors.keys())[0]
+                first_error = serializer.errors[first_key][0]
+
+                return Response({'error':first_error},status=400)
+            
+            decoded = jwt.decode(
+                token,
+                key=os.getenv('JWT_SECRET_KEY_RESET_PASSWORD'),
+                algorithms=['HS256']
+            )
+
+            email = decoded['email']
+
+            user_exists = User.objects.filter(email=email).first()
+
+            if not user_exists:
+                return Response({'error':'No se ha podido conectar con tu cuenta para realizar el cambio'}, status=404)
+            
+            if not user_exists.recuperation_token or user_exists.recuperation_token != token:
+                return Response({'error':'Enlace de recuperación expirado'}, status=400)
+                
+            
+            old_password = user_exists.password
+            password = request.data.get('password')
+
+            if check_password(password, old_password):
+                return Response({'error':'La contraseña no puede ser igual a la anterior'}, status=400)
+            
+            hashed_password = make_password(password)
+
+            User.objects.filter(email=email,recuperation_token=token).update(password=hashed_password,recuperation_token='')
+
+            MailSender.password_changed(email)
+
+            return Response({'success':'Contraseña cambiada con éxito'}, status=200)
+
+        except jwt.DecodeError as error:
+            print(error)
+            return Response({'error':'Enlace de recuperación erróneo'},status=400)
+
+        except jwt.ExpiredSignatureError as error:
+            print(error)
+            return Response({'error':'Enlace de recuperación expirado'},status=400)
+            
+        except Exception as error:
+            print(error)
+            return Response({'error':'Error interno en /accounts/ChangePassword'},status=500)
+            
             
 
 
