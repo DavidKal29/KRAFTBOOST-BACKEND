@@ -131,6 +131,32 @@ class UserLoginSerializer(serializers.Serializer):
 
         return data
 
+class UserForgotPasswordSerializer(serializers.Serializer):
+    email =  serializers.EmailField(
+        min_length=10, 
+        max_length=150, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 150 caracteres en el email',
+            'min_length': 'Mínimo 2 caracteres en el email',
+            'invalid': 'EL email debe ser válido',
+            'required': 'El email es obligatorio',
+            'blank': 'El email no puede estar en blanco',
+        }
+    )
+
+    def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, str):
+                value = ''.join(value.split()).strip().lower()
+
+                data[key] = value
+
+        return data
+
+
+
+
 
     
     
