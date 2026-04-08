@@ -1,6 +1,5 @@
 from rest_framework.test import APIClient
 import pytest
-from accounts.models import User
 from django.contrib.auth.hashers import make_password
 
 @pytest.fixture
