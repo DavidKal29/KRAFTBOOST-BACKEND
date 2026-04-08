@@ -34,7 +34,7 @@ class RegisterApiView(APIView):
             if User.objects.filter(Q(email=email) | Q(username=username)).exists():
                 return Response({'error':'El email o username introducidos ya están en uso'},status=409)
 
-            User.objects.create(
+            new_user = User.objects.create(
                 name=name,
                 lastname=lastname,
                 username=username,
@@ -43,7 +43,16 @@ class RegisterApiView(APIView):
                 role='client'
             )
 
-            return Response({'success':'Cuenta creada con éxito'},status=201)
+            session_token = jwt.encode(
+                payload={
+                        'user_id':new_user.id, 
+                        'exp':datetime.now(timezone.utc) + timedelta(hours=1)
+                    },
+                key=os.getenv('JWT_SECRET_KEY_SESSION'),
+                algorithm='HS256'
+            )
+
+            return Response({'success':'Cuenta creada con éxito','session_token':session_token},status=201)
         
         except Exception as error:
             print(error)
@@ -72,7 +81,16 @@ class LoginApiView(APIView):
             if user_exists:
 
                 if check_password(password, user_exists.password):
-                    return Response({'success':'Sesión iniciada con éxito'},status=200)
+
+                    session_token = jwt.encode(
+                        payload={
+                            'user_id':user_exists.id, 
+                            'exp':datetime.now(timezone.utc) + timedelta(hours=1)
+                        },
+                        key=os.getenv('JWT_SECRET_KEY_SESSION'),
+                        algorithm='HS256'
+                    )
+                    return Response({'success':'Sesión iniciada con éxito','session_token':session_token},status=200)
                 else:
                     return Response({'error':'No se han encontrado una cuenta con esas credenciales'},status=404)
                 
