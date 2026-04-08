@@ -22,6 +22,8 @@ def create_user(db):
     )
 
 def test_login(client, create_user):
+    # Testing del login
+
     correct_data = {
         'email':'testemail@gmail.com',
         'password':'123456789aA$'
@@ -37,13 +39,15 @@ def test_login(client, create_user):
         'password':'123456722a89aA$'
     }
     
-    
+    # Email incorrecto
     response = client.post('/accounts/login/',incorrect_email)
     assert response.status_code == 404
 
+    # Contraseña incorrecta
     response = client.post('/accounts/login/',incorrect_password)
     assert response.status_code == 404
 
+    # Todos los datos correctos
     response = client.post('/accounts/login/',correct_data)
     assert response.status_code == 200
     data = response.json()

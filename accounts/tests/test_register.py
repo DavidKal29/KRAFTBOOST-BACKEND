@@ -17,7 +17,9 @@ base_data = {
 
 
 def test_register(client,db):
-
+    # Se testea la función básica del register 
+    # con todos los datos correctos
+    
     data = base_data.copy()
     
     response = client.post('/accounts/register/',data,format='json')
@@ -27,6 +29,8 @@ def test_register(client,db):
     assert 'session_token' in data
 
 def test_register_password_not_equal(client,db):
+    #Se testea con las contraseñas distintas
+
     data = base_data.copy()
     data['confirm_password'] = "123456789876aaA&"
 
@@ -37,6 +41,8 @@ def test_register_password_not_equal(client,db):
     assert data['error'] == 'Las contraseñas no coinciden'
 
 def test_register_invalid_email(client,db):
+    # Se testea con un email inválido
+
     data = base_data.copy()
     data['email'] = "invalidemail"
 
@@ -48,6 +54,8 @@ def test_register_invalid_email(client,db):
     assert data['error'] == 'EL email debe ser válido'
 
 def test_register_username_is_required(client,db):
+    # Se testea sin el campo username
+
     data = base_data.copy()
     del data['username']
 
