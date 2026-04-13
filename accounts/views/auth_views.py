@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
-from .serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
+from ..serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
 from rest_framework.response import Response
-from .models import User
+from ..models import User
 from django.contrib.auth.hashers import make_password, check_password
 from django.db.models import Q
 from kraftboost.settings import FRONTEND_URL

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .utils import validate_password
+from .models import User
 
 class UserRegisterSerializer(serializers.Serializer):
     name =  serializers.CharField(
@@ -194,6 +195,13 @@ class UserChangePasswordSerializer(serializers.Serializer):
             raise serializers.ValidationError('Las contraseñas no coinciden')
 
         return data
+    
+
+
+class UserDataSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'name', 'lastname', 'email', 'username']
     
     
 
