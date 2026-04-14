@@ -36,9 +36,9 @@ class EditUserDataApiView(APIView):
     authentication_classes = [AuthMiddleware]
     def post(self,request):
         try:
-            serializer = UserDataSerializer(data=request.data)
+            serializer = EditUserDataSerializer(data=request.data)
 
-            if not serializer.is_valid:
+            if not serializer.is_valid():
                 first_key = list(serializer.errors.keys())[0]
                 first_error = serializer.errors[first_key][0]
 
@@ -72,4 +72,23 @@ class EditUserDataApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /accounts/editUserData'},status=500)
+        
+
+class DeleteUserApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    def delete(self,request):
+        try:
+
+            user = request.user
+
+            User.objects.filter(id=user.id).delete()
+
+            return Response({'success':'Cuenta borrada con éxito'})
+
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/dashboard'},status=500)
+
         

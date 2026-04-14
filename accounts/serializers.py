@@ -29,10 +29,10 @@ class UserRegisterSerializer(serializers.Serializer):
 
     username =  serializers.CharField(
         min_length=2, 
-        max_length=10, 
+        max_length=15, 
         required=True,
         error_messages={
-            'max_length': 'Máximo 10 caracteres en el username',
+            'max_length': 'Máximo 15 caracteres en el username',
             'min_length': 'Mínimo 2 caracteres en el username',
             'required': 'El username es obligatorio',
             'blank': 'El username no puede estar en blanco',
@@ -232,10 +232,10 @@ class EditUserDataSerializer(serializers.Serializer):
 
     username =  serializers.CharField(
         min_length=2, 
-        max_length=10, 
+        max_length=15, 
         required=True,
         error_messages={
-            'max_length': 'Máximo 10 caracteres en el username',
+            'max_length': 'Máximo 15 caracteres en el username',
             'min_length': 'Mínimo 2 caracteres en el username',
             'required': 'El username es obligatorio',
             'blank': 'El username no puede estar en blanco',
