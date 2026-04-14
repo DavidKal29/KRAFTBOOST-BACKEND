@@ -29,10 +29,10 @@ class UserRegisterSerializer(serializers.Serializer):
 
     username =  serializers.CharField(
         min_length=2, 
-        max_length=25, 
+        max_length=10, 
         required=True,
         error_messages={
-            'max_length': 'Máximo 25 caracteres en el username',
+            'max_length': 'Máximo 10 caracteres en el username',
             'min_length': 'Mínimo 2 caracteres en el username',
             'required': 'El username es obligatorio',
             'blank': 'El username no puede estar en blanco',
@@ -205,8 +205,64 @@ class UserDataSerializer(serializers.ModelSerializer):
     
     
 
-    
-    
+class EditUserDataSerializer(serializers.Serializer):
+    name =  serializers.CharField(
+        min_length=2, 
+        max_length=25, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 25 caracteres en el nombre',
+            'min_length': 'Mínimo 2 caracteres en el nombre',
+            'required': 'El nombre es obligatorio',
+            'blank': 'El nombre no puede estar en blanco',
+        }
+    )
+
+    lastname =  serializers.CharField(
+        min_length=2, 
+        max_length=25, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 25 caracteres en el apellido',
+            'min_length': 'Mínimo 2 caracteres en el apellido',
+            'required': 'El apellido es obligatorio',
+            'blank': 'El apellido no puede estar en blanco',
+        }
+    )
+
+    username =  serializers.CharField(
+        min_length=2, 
+        max_length=10, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 10 caracteres en el username',
+            'min_length': 'Mínimo 2 caracteres en el username',
+            'required': 'El username es obligatorio',
+            'blank': 'El username no puede estar en blanco',
+        }
+    )
+
+    email =  serializers.EmailField(
+        min_length=10, 
+        max_length=150, 
+        required=True,
+        error_messages={
+            'max_length': 'Máximo 150 caracteres en el email',
+            'min_length': 'Mínimo 2 caracteres en el email',
+            'invalid': 'EL email debe ser válido',
+            'required': 'El email es obligatorio',
+            'blank': 'El email no puede estar en blanco',
+        }
+    )
+
+    def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, str):
+                value = ''.join(value.split()).strip()
+                value = value.lower()
+                data[key] = value
+        
+        return data
    
     
     
