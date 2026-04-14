@@ -44,13 +44,15 @@ class EditUserDataApiView(APIView):
 
                 return Response({'error':first_error},status=400)
             
+            validated_data = serializer.validated_data
+            
             user = request.user
 
             new_data = {
-                'name': request.data.get('name'),
-                'lastname': request.data.get('lastname'),
-                'email': request.data.get('email'),
-                'username': request.data.get('username')
+                'name': validated_data.get('name'),
+                'lastname': validated_data.get('lastname'),
+                'email': validated_data.get('email'),
+                'username': validated_data.get('username')
             }
 
             changed = False

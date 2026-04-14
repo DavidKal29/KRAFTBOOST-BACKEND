@@ -81,8 +81,11 @@ class UserRegisterSerializer(serializers.Serializer):
             if isinstance(value, str):
                 value = ''.join(value.split()).strip()
 
-                if key not in ['password', 'confirm_password']:
+                if key not in ['password', 'confirm_password','name','lastname']:
                     value = value.lower()
+                
+                if key in ['name', 'lastname']:
+                    value = value.title()
 
                 data[key] = value
 
@@ -259,10 +262,17 @@ class EditUserDataSerializer(serializers.Serializer):
         for key, value in data.items():
             if isinstance(value, str):
                 value = ''.join(value.split()).strip()
-                value = value.lower()
+                
+                if key in ['name', 'lastname']:
+                    value = value.capitalize()
+                else:
+                    value = value.lower()
+                
                 data[key] = value
+
+                
         
         return data
    
-    
+
     

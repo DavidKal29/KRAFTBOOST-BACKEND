@@ -22,12 +22,14 @@ class RegisterApiView(APIView):
                 first_error = serializer.errors[first_key][0]
 
                 return Response({'error':first_error},status=400)
+
+            validated_data = serializer.validated_data
             
-            name = request.data.get('name')
-            lastname = request.data.get('lastname')
-            username = request.data.get('username')
-            email = request.data.get('email')
-            password = request.data.get('password')
+            name = validated_data.get('name')
+            lastname = validated_data.get('lastname')
+            username = validated_data.get('username')
+            email = validated_data.get('email')
+            password = validated_data.get('password')
 
             hashed_password= make_password(password)
 
@@ -73,8 +75,10 @@ class LoginApiView(APIView):
 
                 return Response({'error':first_error},status=400)
             
-            email = request.data.get('email')
-            password = request.data.get('password')
+            validated_data = serializer.validated_data
+            
+            email = validated_data.get('email')
+            password = validated_data.get('password')
 
             user_exists = User.objects.filter(email=email).first()
 
@@ -115,7 +119,9 @@ class ForgotPasswordApiView(APIView):
 
                 return Response({'error':first_error},status=400)
             
-            email = request.data.get('email')
+            validated_data = serializer.validated_data
+            
+            email = validated_data.get('email')
 
             user_exists = User.objects.filter(email=email).first()
 
@@ -157,6 +163,8 @@ class ChangePasswordApiView(APIView):
 
                 return Response({'error':first_error},status=400)
             
+            validated_data = serializer.validated_data
+            
             decoded = jwt.decode(
                 token,
                 key=os.getenv('JWT_SECRET_KEY_RESET_PASSWORD'),
@@ -175,7 +183,7 @@ class ChangePasswordApiView(APIView):
                 
             
             old_password = user_exists.password
-            password = request.data.get('password')
+            password = validated_data.get('password')
 
             if check_password(password, old_password):
                 return Response({'error':'La contraseña no puede ser igual a la anterior'}, status=400)
