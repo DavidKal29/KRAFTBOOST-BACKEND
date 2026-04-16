@@ -6,5 +6,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', IndexApiView.as_view(), name="Index"),
     path('products/', include('products.urls')),
-    path('accounts/',include('accounts.urls'))
+    path('accounts/',include('accounts.urls')),
+    path('favorites/',include('favorites.urls'))
 ]

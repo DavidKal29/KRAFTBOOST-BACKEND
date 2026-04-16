@@ -30,7 +30,7 @@ class AddFavoriteApiView(APIView):
             if not created:
                 return Response({'error': 'Ya está en favoritos'}, status=400)
             
-            
+
             return Response({'success':f'{product.name} añadido a favoritos'},status=201)
 
             
@@ -38,3 +38,27 @@ class AddFavoriteApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /accounts/addFavorite'},status=500)
+
+
+class DeleteFavoriteApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    def delete(self,request,product_id):
+        try:
+            user = request.user
+
+            try:
+                favorite = Favorite.objects.get(product_id=product_id,user_id=user.id)
+                
+                favorite.delete()
+                
+                return Response({'success':'Producto eliminado de favoritos'}, status=200)
+
+            except Favorite.DoesNotExist:
+                return Response({'error':'El producto que intentas quitar no está añadido a la lista de favoritos'}, status=404)
+            
+
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/deleteFavorite'},status=500)
