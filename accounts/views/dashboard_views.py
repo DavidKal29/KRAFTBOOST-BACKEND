@@ -3,7 +3,7 @@ from ..serializers import UserDataSerializer
 from rest_framework.response import Response
 from ..models import User
 from ..auth_middleware import AuthMiddleware
-from ..serializers import EditUserDataSerializer
+from ..serializers import EditUserDataSerializer, EditUserAddressSerializer
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
@@ -91,6 +91,76 @@ class DeleteUserApiView(APIView):
         except Exception as error:
             print(error)
 
-            return Response({'error':'Error interno en /accounts/dashboard'},status=500)
-
+            return Response({'error':'Error interno en /accounts/deleteUser'},status=500)
         
+
+
+class EditUserAddressApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    def post(self,request):
+        try:
+            serializer = EditUserAddressSerializer(data=request.data)
+
+            if not serializer.is_valid():
+                first_key = list(serializer.errors.keys())[0]
+                first_error = serializer.errors[first_key][0]
+
+                return Response({'error':first_error},status=400)
+            
+            validated_data = serializer.validated_data
+            
+            user = request.user
+
+            new_data = {
+                'address': validated_data.get('address'),
+                'city': validated_data.get('city'),
+                'postal_code': validated_data.get('postal_code'),
+                'province': validated_data.get('province'),
+                'door': validated_data.get('door'),
+                'phone': validated_data.get('phone'),
+            }
+
+            changed = False
+
+            for key, value in new_data.items():
+                if getattr(user, key) != value:
+                    changed = True
+                    break
+
+            if not changed:
+                return Response({"error": "Al menos un campo debe ser distinto para actualizar"}, status=400)
+
+            User.objects.filter(id=user.id).update(**new_data)
+
+            return Response({'success':'Datos cambiados con éxito'}, status=200)
+
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/editUserAddress'},status=500)
+        
+
+class DeleteAddressApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    def delete(self,request):
+        try:
+
+            user = request.user
+
+            User.objects.filter(id=user.id).update(
+                address='',
+                city='',
+                province='',
+                door=None,
+                postal_code=None,
+                phone=None
+            )
+
+            return Response({'success':'Dirección borrada con éxito'})
+
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/deleteAddress'},status=500)

@@ -204,8 +204,7 @@ class UserChangePasswordSerializer(serializers.Serializer):
 class UserDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'name', 'lastname', 'email', 'username']
-    
+        fields = ['id', 'name', 'lastname', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door']
     
 
 class EditUserDataSerializer(serializers.Serializer):
@@ -273,6 +272,94 @@ class EditUserDataSerializer(serializers.Serializer):
                 
         
         return data
+    
+
+
+class EditUserAddressSerializer(serializers.Serializer):
+    address =  serializers.CharField(
+        min_length=5, 
+        max_length=100, 
+        required=False,
+        allow_blank=True,
+        error_messages={
+            'max_length': 'Máximo 100 caracteres en el domicilio',
+            'min_length': 'Mínimo 5 caracteres en el domicilio',
+        }
+    )
+
+    door =  serializers.IntegerField(
+        min_value=1, 
+        max_value=50, 
+        required=False,
+        allow_null=True,
+        error_messages={
+            'max_value': 'La puerta debe tener entre 1 y 3 dígitos, y no ser 0',
+            'min_value': 'La puerta debe tener entre 1 y 3 dígitos, y no ser 0',
+            'invalid': 'La puerta debe ser un número',
+        }
+    )
+
+    phone =  serializers.IntegerField(
+        min_value=100000000, 
+        max_value=999999999, 
+        required=False,
+        allow_null=True,
+        error_messages={
+            'max_value': 'El teléfono debe tener 9 dígitos',
+            'min_value': 'El teléfono debe tener 9 dígitos',
+            'invalid': 'El teléfono debe ser un número',
+        }
+    )
+
+    postal_code =  serializers.IntegerField(
+        min_value=11111, 
+        max_value=99999, 
+        required=False,
+        allow_null=True,
+        error_messages={
+            'max_value': 'El código postal debe tener 5 dígitos',
+            'min_value': 'El código postal debe tener 5 dígitos',
+            'invalid': 'El código postal debe ser un número',
+        }
+    )
+
+
+    city =  serializers.CharField(
+        min_length=2, 
+        max_length=50, 
+        required=False,
+        allow_blank=True,
+        error_messages={
+            'max_length': 'Máximo 50 caracteres en la ciudad',
+            'min_length': 'Mínimo 2 caracteres en la ciudad',
+        }
+    )
+
+    province =  serializers.CharField(
+        min_length=2, 
+        max_length=50, 
+        required=False,
+        allow_blank=True,
+        error_messages={
+            'max_length': 'Máximo 50 caracteres en la ciudad',
+            'min_length': 'Mínimo 2 caracteres en la ciudad',
+        }
+    )
+
+    
+
+    def validate(self, data):
+        for key, value in data.items():
+            if isinstance(value, str):
+                value = ' '.join(value.split()).strip()
+                if key in ['city', 'address', 'province']:
+                    value = value.title()
+
+                data[key] = value
+                
+        
+        return data
+    
    
 
     
