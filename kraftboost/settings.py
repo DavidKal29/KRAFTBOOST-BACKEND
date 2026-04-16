@@ -32,7 +32,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'products',
-    'accounts'
+    'accounts',
+    'favorites'
 ]
 
 MIDDLEWARE = [
