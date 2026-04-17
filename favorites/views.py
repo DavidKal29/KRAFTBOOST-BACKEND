@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from accounts.auth_middleware import AuthMiddleware
 from products.models import Product
 from .models import Favorite
+from .serializers import FavoriteSerializer
 
 
 class AddFavoriteApiView(APIView):
@@ -84,3 +85,20 @@ class CheckFavoriteApiView(APIView):
                 {'error': 'Error interno en /accounts/checkFavorite'},
                 status=500
             )
+        
+class FavoriteProductsApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+
+    def get(self,request):
+        try:
+            user = request.user
+
+            userFavorites = Favorite.objects.filter(user_id=user.id)
+
+            userFavoritesSerializer = FavoriteSerializer(userFavorites, many=True)
+
+            return Response({'favorites':userFavoritesSerializer.data}, status=200)
+        
+        except Exception as err:
+            print(err)
+            return Response({'error':'Error interno en la ruta /favorites/userFavorites'}, status=500)
