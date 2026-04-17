@@ -62,3 +62,25 @@ class DeleteFavoriteApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /accounts/deleteFavorite'},status=500)
+        
+
+class CheckFavoriteApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+
+    def get(self, request, product_id):
+        try:
+            user = request.user
+
+            is_favorite = Favorite.objects.filter(
+                user_id=user.id,
+                product_id=product_id
+            ).exists()
+
+            return Response({'is_favorite': is_favorite}, status=200)
+
+        except Exception as error:
+            print(error)
+            return Response(
+                {'error': 'Error interno en /accounts/checkFavorite'},
+                status=500
+            )
