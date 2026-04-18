@@ -1,5 +1,5 @@
 from rest_framework.views import APIView
-from ..serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
+from ..serializers.auth_serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
 from rest_framework.response import Response
 from ..models import User
 from django.contrib.auth.hashers import make_password, check_password

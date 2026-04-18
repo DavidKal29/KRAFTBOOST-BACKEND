@@ -1,9 +1,8 @@
 from rest_framework.views import APIView
-from ..serializers import UserDataSerializer
+from ..serializers.dashboard_serializers import UserDataSerializer,EditUserDataSerializer, EditUserAddressSerializer
 from rest_framework.response import Response
 from ..models import User
 from ..auth_middleware import AuthMiddleware
-from ..serializers import EditUserDataSerializer, EditUserAddressSerializer
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
