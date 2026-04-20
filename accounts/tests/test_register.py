@@ -7,8 +7,8 @@ def client():
     return APIClient()
 
 base_data = {
-    "name":"Test",
-    "lastname":"Test",
+    "first_name":"Test",
+    "last_name":"Test",
     "username":"usernametest",
     "email":"test@gmail.com",
     "password":"123456722a89aA$",
