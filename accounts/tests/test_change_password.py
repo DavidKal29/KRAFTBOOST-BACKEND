@@ -1,7 +1,6 @@
 from rest_framework.test import APIClient
 import pytest
 from accounts.models import User
-from django.contrib.auth.hashers import make_password
 
 @pytest.fixture
 def client():
@@ -10,14 +9,12 @@ def client():
 @pytest.fixture
 def create_user(db):
 
-    hashed_password = make_password('123456789aA$')
-
-    User.objects.create(
-        name='Name',
-        lastname='Lastname',
+    User.objects.create_user(
+        first_name='Name',
+        last_name='Lastname',
         username='Username',
         email='testemail@gmail.com',
-        password=hashed_password,
+        password='123456789aA$',
         role='client'
     )
 
