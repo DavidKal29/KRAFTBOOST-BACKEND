@@ -12,6 +12,5 @@ class User(AbstractUser):
     postal_code = models.IntegerField(null=True, blank=True)
     
     recuperation_token = models.CharField(max_length=255, default='', blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
+    
 

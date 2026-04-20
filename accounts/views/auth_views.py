@@ -25,23 +25,21 @@ class RegisterApiView(APIView):
 
             validated_data = serializer.validated_data
             
-            name = validated_data.get('name')
-            lastname = validated_data.get('lastname')
+            first_name = validated_data.get('first_name')
+            last_name = validated_data.get('last_name')
             username = validated_data.get('username')
             email = validated_data.get('email')
             password = validated_data.get('password')
 
-            hashed_password= make_password(password)
-
             if User.objects.filter(Q(email=email) | Q(username=username)).exists():
                 return Response({'error':'El email o username introducidos ya están en uso'},status=409)
 
-            new_user = User.objects.create(
-                name=name,
-                lastname=lastname,
+            new_user = User.objects.create_user(
+                first_name=first_name,
+                last_name=last_name,
                 username=username,
                 email=email,
-                password=hashed_password,
+                password=password,
                 role='client'
             )
 
@@ -84,7 +82,7 @@ class LoginApiView(APIView):
 
             if user_exists:
 
-                if check_password(password, user_exists.password):
+                if user_exists.check_password(password):
 
                     session_token = jwt.encode(
                         payload={
@@ -181,16 +179,15 @@ class ChangePasswordApiView(APIView):
             if not user_exists.recuperation_token or user_exists.recuperation_token != token:
                 return Response({'error':'Enlace de recuperación expirado'}, status=400)
                 
-            
-            old_password = user_exists.password
             password = validated_data.get('password')
 
-            if check_password(password, old_password):
+            if user_exists.check_password(password):
                 return Response({'error':'La contraseña no puede ser igual a la anterior'}, status=400)
             
-            hashed_password = make_password(password)
 
-            User.objects.filter(email=email,recuperation_token=token).update(password=hashed_password,recuperation_token='')
+            user_exists.set_password(password)
+            user_exists.recuperation_token = ''
+            user_exists.save()
 
             MailSender.password_changed(email)
 

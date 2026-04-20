@@ -6,11 +6,11 @@ from ..models import User
 class UserDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'name', 'lastname', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door']
+        fields = ['id', 'first_name', 'last_name', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door']
     
 
 class EditUserDataSerializer(serializers.Serializer):
-    name =  serializers.CharField(
+    first_name =  serializers.CharField(
         min_length=2, 
         max_length=25, 
         required=True,
@@ -22,7 +22,7 @@ class EditUserDataSerializer(serializers.Serializer):
         }
     )
 
-    lastname =  serializers.CharField(
+    last_name =  serializers.CharField(
         min_length=2, 
         max_length=25, 
         required=True,
@@ -64,7 +64,7 @@ class EditUserDataSerializer(serializers.Serializer):
             if isinstance(value, str):
                 value = ''.join(value.split()).strip()
                 
-                if key in ['name', 'lastname']:
+                if key in ['first_name', 'last_name']:
                     value = value.capitalize()
                 else:
                     value = value.lower()

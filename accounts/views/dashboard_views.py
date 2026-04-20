@@ -48,8 +48,8 @@ class EditUserDataApiView(APIView):
             user = request.user
 
             new_data = {
-                'name': validated_data.get('name'),
-                'lastname': validated_data.get('lastname'),
+                'first_name': validated_data.get('first_name'),
+                'last_name': validated_data.get('last_name'),
                 'email': validated_data.get('email'),
                 'username': validated_data.get('username')
             }

@@ -3,7 +3,7 @@ from ..utils import validate_password
 from ..models import User
 
 class UserRegisterSerializer(serializers.Serializer):
-    name =  serializers.CharField(
+    first_name =  serializers.CharField(
         min_length=2, 
         max_length=25, 
         required=True,
@@ -15,7 +15,7 @@ class UserRegisterSerializer(serializers.Serializer):
         }
     )
 
-    lastname =  serializers.CharField(
+    last_name =  serializers.CharField(
         min_length=2, 
         max_length=25, 
         required=True,
@@ -81,10 +81,10 @@ class UserRegisterSerializer(serializers.Serializer):
             if isinstance(value, str):
                 value = ''.join(value.split()).strip()
 
-                if key not in ['password', 'confirm_password','name','lastname']:
+                if key not in ['password', 'confirm_password','first_name','last_name']:
                     value = value.lower()
                 
-                if key in ['name', 'lastname']:
+                if key in ['first_name', 'last_name']:
                     value = value.title()
 
                 data[key] = value
