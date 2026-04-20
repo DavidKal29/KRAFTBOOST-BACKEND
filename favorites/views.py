@@ -61,7 +61,6 @@ class DeleteFavoriteApiView(APIView):
                 return Response({'error':'El producto que intentas quitar no está añadido a la lista de favoritos'}, status=404)
             
 
-            
         except Exception as error:
             print(error)
 

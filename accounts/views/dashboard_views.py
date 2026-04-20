@@ -149,6 +149,10 @@ class DeleteAddressApiView(APIView):
 
             user = request.user
 
+            if user.address == '' and user.city == '' and user.province == '' and user.door == None and user.postal_code == None and user.phone == None:
+                return Response({'error':'La dirección ya está borrada'}, status=400)
+
+
             User.objects.filter(id=user.id).update(
                 address='',
                 city='',
@@ -158,7 +162,7 @@ class DeleteAddressApiView(APIView):
                 phone=None
             )
 
-            return Response({'success':'Dirección borrada con éxito'})
+            return Response({'success':'Dirección borrada con éxito'}, status=200)
 
             
         except Exception as error:
