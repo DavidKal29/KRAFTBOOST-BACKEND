@@ -25,7 +25,7 @@ class AuthMiddleware(BaseAuthentication):
 
             user = User.objects.get(id=user_id)
 
-            request.user = user
+            return (user, token)
 
         except jwt.ExpiredSignatureError as error:
             print(error)
@@ -39,7 +39,7 @@ class AuthMiddleware(BaseAuthentication):
             print(error)
             raise AuthenticationFailed('Necesitas iniciar sesión para acceder aquí')
         
-        return (user, token)
+        
 
 
 

@@ -3,27 +3,25 @@ from ..serializers.dashboard_serializers import UserDataSerializer,EditUserDataS
 from rest_framework.response import Response
 from ..models import User
 from ..auth_middleware import AuthMiddleware
+from rest_framework.permissions import IsAuthenticated
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def get(self,request):
         try:
 
             user = request.user
 
-            if user:
-                user_serializer = UserDataSerializer(user)
+            user_serializer = UserDataSerializer(user)
 
-                return Response(
-                    {
-                        'success':'Usuario obtenido con éxito',
-                        'user':user_serializer.data
-                    },
-                    status=200
-                )
-            else:
-                return Response({'error':'No se han podido obtener los datos del usuario'},status=404)
-
+            return Response(
+                {
+                    'success':'Usuario obtenido con éxito',
+                    'user':user_serializer.data
+                },
+                status=200
+            )
             
         except Exception as error:
             print(error)
@@ -33,6 +31,7 @@ class DashboardApiView(APIView):
 
 class EditUserDataApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def post(self,request):
         try:
             serializer = EditUserDataSerializer(data=request.data)
@@ -77,6 +76,7 @@ class EditUserDataApiView(APIView):
 
 class DeleteUserApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def delete(self,request):
         try:
 
@@ -96,6 +96,7 @@ class DeleteUserApiView(APIView):
 
 class EditUserAddressApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def post(self,request):
         try:
             serializer = EditUserAddressSerializer(data=request.data)
@@ -142,6 +143,7 @@ class EditUserAddressApiView(APIView):
 
 class DeleteAddressApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def delete(self,request):
         try:
 

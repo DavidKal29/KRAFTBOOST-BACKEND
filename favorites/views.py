@@ -4,10 +4,12 @@ from accounts.auth_middleware import AuthMiddleware
 from products.models import Product
 from .models import Favorite
 from .serializers import FavoriteSerializer
+from rest_framework.permissions import IsAuthenticated
 
 
 class AddFavoriteApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def post(self,request):
         try:
             user = request.user
@@ -43,6 +45,7 @@ class AddFavoriteApiView(APIView):
 
 class DeleteFavoriteApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
     def delete(self,request,product_id):
         try:
             user = request.user
@@ -67,6 +70,7 @@ class DeleteFavoriteApiView(APIView):
 
 class CheckFavoriteApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
 
     def get(self, request, product_id):
         try:
@@ -88,6 +92,7 @@ class CheckFavoriteApiView(APIView):
         
 class FavoriteProductsApiView(APIView):
     authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
 
     def get(self,request):
         try:
