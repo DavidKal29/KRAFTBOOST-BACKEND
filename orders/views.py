@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db import transaction
 from .utils import generate_number
 from django.db.models import F
+from rest_framework.exceptions import ValidationError
 
 
 class CreateOrderApiView(APIView):
@@ -20,7 +21,6 @@ class CreateOrderApiView(APIView):
                 return Response({'error':'Debes rellenar todos los campos de la dirección de envío'}, status=400)
             
             cart = request.data.get('cart')
-            total_price = request.data.get('total_price')
 
             with transaction.atomic():
 
@@ -28,7 +28,7 @@ class CreateOrderApiView(APIView):
 
                 order = Order.objects.create(
                     number=number,
-                    total_price=total_price,
+                    total_price=0,
                     user=user,
                     name=f'{user.first_name} {user.last_name}',
                     address=user.address,
@@ -39,23 +39,36 @@ class CreateOrderApiView(APIView):
                     postal_code=user.postal_code,
                 )
 
+                total_price = 0
+                
                 for cartItem in cart:
-                    product = Product.objects.filter(id=cartItem['id']).first()
+                    try:
+                        product = Product.objects.get(id=cartItem['id'])
+                    except Product.DoesNotExist:
+                        raise ValidationError({'error':'Asegurate de que en el carrito hayan productos válidos'})
+                    
+                    qty = cartItem['quantity']
+                    detail_price = product.price * qty
 
-                    if not product:
-                        raise ValueError('Producto no existente en la base de datos')
+                    if product.stock < qty:
+                        raise ValidationError({'error':'No puedes comprar más stock del disponible'})
                     
                     OrderDetails.objects.create(
                         order=order,
                         product=product,
-                        quantity=cartItem['quantity'],
-                        price=cartItem['price']
+                        quantity=qty,
+                        price=detail_price
                     )
 
                     Product.objects.filter(id=product.id).update(
-                        stock=F('stock') - cartItem['quantity'],
-                        sales=F('sales') + cartItem['quantity']
+                        stock=F('stock') - qty,
+                        sales=F('sales') + qty
                     )
+
+                    total_price += detail_price
+
+                order.total_price = total_price
+                order.save()
 
                 return Response({'success':f'Pedido con número {order.number} creado con éxito'},status=201)
      
