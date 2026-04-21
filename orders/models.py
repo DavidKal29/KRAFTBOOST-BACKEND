@@ -18,6 +18,8 @@ class Order(models.Model):
     province = models.CharField(max_length=100)
     postal_code = models.IntegerField()
 
+    status = models.CharField(max_length=50,default='pending')
+
 
 class OrderDetails(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE)

@@ -7,5 +7,6 @@ urlpatterns = [
     path('', IndexApiView.as_view(), name="Index"),
     path('products/', include('products.urls')),
     path('accounts/',include('accounts.urls')),
-    path('favorites/',include('favorites.urls'))
+    path('favorites/',include('favorites.urls')),
+    path('orders/',include('orders.urls'))
 ]
