@@ -8,6 +8,7 @@ from django.db import transaction
 from .utils import generate_number
 from django.db.models import F
 from rest_framework.exceptions import ValidationError
+from .serializers import OrderSerializer
 
 
 class CreateOrderApiView(APIView):
@@ -85,5 +86,26 @@ class CreateOrderApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /orders/createOrder'},status=500)
+
+
+
+
+class UserOrdersApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
+    def get(self,request):
+        try:
+            user = request.user
+
+            orders = Order.objects.all().filter(user_id=user.id).order_by('-created_at')
+
+            ordersSerializer = OrderSerializer(orders, many=True)
+
+            return Response({'orders':ordersSerializer.data}, status=200)
+
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /orders/userOrders'},status=500)
 
 
