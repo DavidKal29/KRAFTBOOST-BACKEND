@@ -71,6 +71,15 @@ class CreateOrderApiView(APIView):
                 order.save()
 
                 return Response({'success':f'Pedido con número {order.number} creado con éxito'},status=201)
+
+
+        except ValidationError as error:
+            print(error)
+
+            return Response(
+                {'error': error.detail['error']},
+                status=400
+            )
      
         except Exception as error:
             print(error)
