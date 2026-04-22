@@ -8,7 +8,7 @@ from django.db import transaction
 from .utils import generate_number
 from django.db.models import F
 from rest_framework.exceptions import ValidationError
-from .serializers import OrderSerializer
+from .serializers import OrderSerializer, FullOrderSerializer, OrderDetailsSerializer
 
 
 class CreateOrderApiView(APIView):
@@ -107,5 +107,39 @@ class UserOrdersApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /orders/userOrders'},status=500)
+
+
+class UserFullOrderApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
+    def get(self,request,number):
+        try:
+            user = request.user
+
+            order = Order.objects.get(user_id=user.id,number=number)
+
+            if not order:
+                return Response({'error':'Pedido no encontrado'},status=404)
+            
+            orderSerializer = FullOrderSerializer(order)
+
+            orderDetails = OrderDetails.objects.filter(order_id=order.id)
+
+            orderDetailsSerializer = OrderDetailsSerializer(orderDetails, many=True)
+
+            return Response(
+                {
+                    'order':orderSerializer.data, 
+                    'orderDetails':orderDetailsSerializer.data
+                }, 
+                status=200
+            )
+
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /orders/userFullOrder'},status=500)
+        
+
 
 
