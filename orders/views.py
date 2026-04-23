@@ -117,16 +117,12 @@ class UserFullOrderApiView(APIView):
             user = request.user
 
             order = Order.objects.get(user_id=user.id,number=number)
-
-            if not order:
-                return Response({'error':'Pedido no encontrado'},status=404)
-            
             orderSerializer = FullOrderSerializer(order)
 
             orderDetails = OrderDetails.objects.filter(order_id=order.id)
 
             orderDetailsSerializer = OrderDetailsSerializer(orderDetails, many=True)
-
+            
             return Response(
                 {
                     'order':orderSerializer.data, 
@@ -134,6 +130,10 @@ class UserFullOrderApiView(APIView):
                 }, 
                 status=200
             )
+                
+
+        except Order.DoesNotExist as error:
+            return Response({'error':'Pedido no encontrado'},status=404)
 
         except Exception as error:
             print(error)
@@ -143,3 +143,24 @@ class UserFullOrderApiView(APIView):
 
 
 
+
+class DeleteUserOrderApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, order_id):
+        try:
+            user = request.user
+
+            order = Order.objects.get(user_id=user.id, id=order_id)
+
+            order.delete()
+
+            return Response({'success': 'Pedido eliminado con éxito'}, status=200)
+
+        except Order.DoesNotExist:
+            return Response({'error': 'Pedido no encontrado'}, status=404)
+
+        except Exception as error:
+            print(error)
+            return Response({'error': 'Error interno en /orders/deleteUserOrder'}, status=500)
