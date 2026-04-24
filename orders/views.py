@@ -9,7 +9,8 @@ from .utils import generate_number
 from django.db.models import F
 from rest_framework.exceptions import ValidationError
 from .serializers import OrderSerializer, FullOrderSerializer, OrderDetailsSerializer
-
+from kraftboost.settings import FRONTEND_URL
+from kraftboost.Brevo.MailSender import MailSender
 
 class CreateOrderApiView(APIView):
     authentication_classes = [AuthMiddleware]
@@ -77,6 +78,8 @@ class CreateOrderApiView(APIView):
 
                 order.total_price = total_price
                 order.save()
+
+                MailSender.confirm_order(user,order,cart,FRONTEND_URL)
 
                 return Response({'success':f'Pedido con número {order.number} creado con éxito'},status=201)
 
