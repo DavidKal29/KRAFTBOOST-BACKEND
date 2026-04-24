@@ -33,7 +33,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'products',
     'accounts',
-    'favorites'
+    'favorites',
+    'orders'
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

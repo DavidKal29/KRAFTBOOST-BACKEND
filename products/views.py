@@ -8,9 +8,9 @@ from .utils import filter_search_products
 class HomeProductsApiView(APIView):
     def get(self,request):
         try:
-            newProducts = Product.objects.all().order_by('-created_at', '-id')[:8]
+            newProducts = Product.objects.all().filter(stock__gt=0, active=True).order_by('-created_at', '-id')[:8]
             categories = Category.objects.all()
-            popularProducts = Product.objects.all().order_by('-sales', '-id')[:8]
+            popularProducts = Product.objects.all().filter(stock__gt=0, active=True).order_by('-sales', '-id')[:8]
 
             newProductsSerializer = ProductCardSerializer(newProducts, many=True)
             categoriesSerializer = CategorySerializer(categories, many=True)
@@ -80,7 +80,7 @@ class ShopProductsApiView(APIView):
                 filters['price__gte'] = min_price
                 filters['price__lte'] = max_price
 
-            queryset = Product.objects.filter(**filters).order_by('-' + order, '-id')
+            queryset = Product.objects.filter(**filters,active=True,stock__gt=0).order_by('-' + order, '-id')
 
             search = request.GET.get('search','')
 
