@@ -19,9 +19,12 @@ class CreateOrderApiView(APIView):
             user = request.user
 
             if user.address == '' or user.city == '' or user.province == '' or user.door == None or user.postal_code == None or user.phone == None:
-                return Response({'error':'Debes rellenar todos los campos de la dirección de envío'}, status=400)
+                raise ValidationError({'error': 'Debes rellenar todos los campos de la dirección de envío'})
             
             cart = request.data.get('cart')
+
+            if not cart:
+                return Response({'error':'No hay carrito'},status=404)
 
             with transaction.atomic():
 
@@ -43,6 +46,10 @@ class CreateOrderApiView(APIView):
                 total_price = 0
                 
                 for cartItem in cart:
+
+                    if 'id' not in cartItem or 'quantity' not in cartItem:
+                        raise ValidationError({'error': 'Formato de carrito inválido'})        
+                    
                     try:
                         product = Product.objects.get(id=cartItem['id'])
                     except Product.DoesNotExist:

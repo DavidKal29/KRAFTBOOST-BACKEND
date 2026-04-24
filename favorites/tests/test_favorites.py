@@ -125,16 +125,3 @@ def test_favorite_products(auth_client, setup):
     data = response.json()
     
     assert len(data['favorites']) != 0
-
-
-
-    
-
-    
-
-    
-
-
-
-
-
