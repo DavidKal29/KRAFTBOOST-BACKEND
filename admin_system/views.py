@@ -6,6 +6,8 @@ from .serializers import UserInfoSerializer
 from accounts.models import User
 from accounts.serializers.dashboard_serializers import EditUserDataSerializer
 from .is_admin_role import IsAdminRole
+from orders.models import Order
+from orders.serializers import OrderSerializer
     
     
         
@@ -124,4 +126,57 @@ class DeleteUserApiView(APIView):
         except Exception as error:
             print(error)
             return Response({'error': 'Error interno en /admin_system/deleteUser'}, status=500)
+        
+
+class OrdersApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated,IsAdminRole]
+    def get(self,request):
+        try:
+
+            orders = Order.objects.all().order_by('-created_at')
+
+            ordersSerializer = OrderSerializer(orders, many=True)
+
+            return Response({'orders':ordersSerializer.data}, status=200)
+        
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /admin_system/orders'},status=500)
+        
+
+class ChangeStatusOrderApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated,IsAdminRole]
+    def post(self,request,order_id):
+        try:
+            if not str(order_id).isdigit():
+                return Response({'error': 'ID inválido'}, status=400)
+
+            new_status = request.data.get('new_status')
+
+            if new_status not in ['pending','confirmed','sended','finished']:
+                return Response({'error':'El nuevo estado debe ser válido'}, status=400)
+
+            order = Order.objects.get(id=order_id)
+
+            if new_status == order.status:
+                return Response({'error':'El nuevo estado debe ser distinto al estado actual'}, status=400)
+
+            order.status=new_status
+            order.save()
+
+            return Response({'success':'Estado actualizado con éxito'},status=200)
+        
+
+        except Order.DoesNotExist as error:
+            print(error)
+            return Response({'error':'No se ha encontrado a ningún pedido con ese id'}, status=404)
+
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /admin_system/changeStatusOrder'},status=500)
+
         
