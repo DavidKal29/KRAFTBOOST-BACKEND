@@ -8,5 +8,6 @@ urlpatterns = [
     path('products/', include('products.urls')),
     path('accounts/',include('accounts.urls')),
     path('favorites/',include('favorites.urls')),
-    path('orders/',include('orders.urls'))
+    path('orders/',include('orders.urls')),
+    path('admin_system/',include('admin_system.urls'))
 ]
