@@ -1,5 +1,8 @@
 from django.urls import path
-from .views import UsersApiView, UserDataApiView, EditUserDataApiView, DeleteUserApiView, OrdersApiView, ChangeStatusOrderApiView, FullOrderApiView, DeleteOrderApiView, ProductsApiView, SetActiveProductApiView, ProductDataApiView, EditProductDataApiView
+
+from .views.users_views import UsersApiView, UserDataApiView, EditUserDataApiView, DeleteUserApiView
+from .views.orders_views import OrdersApiView, ChangeStatusOrderApiView, FullOrderApiView, DeleteOrderApiView
+from .views.products_views import ProductsApiView, SetActiveProductApiView, ProductDataApiView, EditProductDataApiView
 
 urlpatterns = [
     path('users/',view=UsersApiView.as_view(),name='Users'),

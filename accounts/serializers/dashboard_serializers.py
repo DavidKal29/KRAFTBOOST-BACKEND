@@ -1,12 +1,16 @@
 from rest_framework import serializers
 from ..models import User
     
-
-
 class UserDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id','role', 'first_name', 'last_name', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door','date_joined']
+
+
+class UserInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id','first_name','last_name','username','email','date_joined']
     
 
 class EditUserDataSerializer(serializers.Serializer):
