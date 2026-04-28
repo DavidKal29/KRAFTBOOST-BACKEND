@@ -91,7 +91,7 @@ class EditUserAddressSerializer(serializers.Serializer):
 
     door =  serializers.IntegerField(
         min_value=1, 
-        max_value=50, 
+        max_value=999, 
         required=False,
         allow_null=True,
         error_messages={
