@@ -13,7 +13,12 @@ class UsersApiView(APIView):
 
     def get(self,request):
         try:
-            userInfo = User.objects.exclude(role__in=['admin','superadmin'])
+            excluded_roles = ['superadmin']
+
+            if request.user.role == 'admin':
+                excluded_roles.append('admin')
+
+            userInfo = User.objects.exclude(role__in=excluded_roles)
 
             userInfoSerializer = UserInfoSerializer(userInfo, many=True)
 
@@ -33,7 +38,12 @@ class UserDataApiView(APIView):
             if not user_id.isdigit():
                 return Response({'error': 'ID inválido'}, status=400)
             
-            userData = User.objects.get(id=int(user_id))
+            excluded_roles = ['superadmin']
+
+            if request.user.role == 'admin':
+                excluded_roles.append('admin')
+            
+            userData = User.objects.exclude(role__in=excluded_roles).get(id=int(user_id))
 
             userInfoSerializer = UserInfoSerializer(userData)
 
@@ -66,8 +76,13 @@ class EditUserDataApiView(APIView):
                 return Response({'error':first_error},status=400)
             
             validated_data = serializer.validated_data
+
+            excluded_roles = ['superadmin']
+
+            if request.user.role == 'admin':
+                excluded_roles.append('admin')
             
-            user = User.objects.get(id=int(user_id))
+            user = User.objects.exclude(role__in=excluded_roles).get(id=int(user_id))
             
             new_data = {
                 'first_name': validated_data.get('first_name'),
@@ -109,15 +124,20 @@ class DeleteUserApiView(APIView):
 
             if not str(user_id).isdigit():
                 return Response({'error': 'ID inválido'}, status=400)
+            
+            excluded_roles = ['superadmin']
 
-            try:
-                user = User.objects.get(id=user_id)
-            except User.DoesNotExist:
-                return Response({'error': 'Usuario no encontrado'}, status=404)
+            if request.user.role == 'admin':
+                excluded_roles.append('admin')
+
+            user = User.objects.exclude(role__in=excluded_roles).get(id=user_id)
 
             user.delete()
 
             return Response({'success': 'Cuenta borrada con éxito'}, status=200)
+        
+        except User.DoesNotExist:
+            return Response({'error': 'Usuario no encontrado'}, status=404)
 
         except Exception as error:
             print(error)

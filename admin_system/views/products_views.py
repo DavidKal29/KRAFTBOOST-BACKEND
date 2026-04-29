@@ -10,6 +10,9 @@ from products.serializers import ProductInfoSerializer, CategorySerializer, Bran
 
 
 class ProductsApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated,IsAdminRole]
+    
     def get(self,request):
         try:
             import math 
