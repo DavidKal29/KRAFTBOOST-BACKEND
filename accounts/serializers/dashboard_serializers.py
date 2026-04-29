@@ -10,7 +10,7 @@ class UserDataSerializer(serializers.ModelSerializer):
 class UserInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id','first_name','last_name','username','email','date_joined']
+        fields = ['id','first_name','last_name','username','email','date_joined','role']
     
 
 class EditUserDataSerializer(serializers.Serializer):

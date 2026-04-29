@@ -6,6 +6,8 @@ from accounts.serializers.dashboard_serializers import UserInfoSerializer
 from accounts.models import User
 from accounts.serializers.dashboard_serializers import EditUserDataSerializer
 from ..is_admin_role import IsAdminRole
+from ..serializers import CreateNewUserSerializer
+from django.db.models import Q
 
 class UsersApiView(APIView):
     authentication_classes = [AuthMiddleware]
@@ -142,3 +144,82 @@ class DeleteUserApiView(APIView):
         except Exception as error:
             print(error)
             return Response({'error': 'Error interno en /admin_system/deleteUser'}, status=500)
+        
+
+
+class CreateNewUserApiView(APIView):
+    def post(self,request):
+        try:
+            serializer = CreateNewUserSerializer(data=request.data)
+
+            if not serializer.is_valid():
+                first_key = list(serializer.errors.keys())[0]
+                first_error = serializer.errors[first_key][0]
+
+                return Response({'error':first_error},status=400)
+
+            validated_data = serializer.validated_data
+            
+            first_name = validated_data.get('first_name')
+            last_name = validated_data.get('last_name')
+            username = validated_data.get('username')
+            email = validated_data.get('email')
+            password = validated_data.get('password')
+            role = validated_data.get('role')
+
+            if User.objects.filter(Q(email=email) | Q(username=username)).exists():
+                return Response({'error':'El email o username introducidos ya están en uso'},status=409)
+
+            User.objects.create_user(
+                first_name=first_name,
+                last_name=last_name,
+                username=username,
+                email=email,
+                password=password,
+                role=role
+            )
+
+            return Response({'success':'Usuario creado con éxito'},status=201)
+        
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /admin_system/createNewUser'},status=500)
+        
+
+
+
+class ChangeRoleUserApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated,IsAdminRole]
+    
+    def post(self,request,user_id):
+        try:
+            if not str(user_id).isdigit():
+                return Response({'error': 'ID inválido'}, status=400)
+
+            new_role = request.data.get('new_role')
+
+            if new_role not in ['admin','client']:
+                return Response({'error':'El nuevo rol debe ser válido'}, status=400)
+
+            user = User.objects.get(id=user_id)
+
+            if new_role == user.role:
+                return Response({'error':'El nuevo rol debe ser distinto al rol actual'}, status=400)
+
+            user.role = new_role
+            user.save()
+
+            return Response({'success':'Rol actualizado con éxito'},status=200)
+        
+
+        except User.DoesNotExist as error:
+            print(error)
+            return Response({'error':'No se ha encontrado a ningún usuario con ese id'}, status=404)
+
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /admin_system/changeRoleUser'},status=500)
+            

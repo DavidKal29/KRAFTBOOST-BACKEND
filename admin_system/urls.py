@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views.users_views import UsersApiView, UserDataApiView, EditUserDataApiView, DeleteUserApiView
+from .views.users_views import UsersApiView, UserDataApiView, EditUserDataApiView, DeleteUserApiView, CreateNewUserApiView, ChangeRoleUserApiView
 from .views.orders_views import OrdersApiView, ChangeStatusOrderApiView, FullOrderApiView, DeleteOrderApiView
 from .views.products_views import ProductsApiView, SetActiveProductApiView, ProductDataApiView, EditProductDataApiView
 
@@ -17,4 +17,6 @@ urlpatterns = [
     path('setActiveProduct/<str:product_id>',view=SetActiveProductApiView.as_view(),name='Set Active Product'),
     path('productData/<str:product_id>',view=ProductDataApiView.as_view(),name='Product Data'),
     path('editProductData/<str:product_id>',view=EditProductDataApiView.as_view(),name='Edit Product Data'),
+    path('createNewUser/',view=CreateNewUserApiView.as_view(),name='Create New User'),
+    path('changeRoleUser/<str:user_id>',view=ChangeRoleUserApiView.as_view(),name='Change Role User')
 ]
