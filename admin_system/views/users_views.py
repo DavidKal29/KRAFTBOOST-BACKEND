@@ -5,7 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from accounts.serializers.dashboard_serializers import UserInfoSerializer
 from accounts.models import User
 from accounts.serializers.dashboard_serializers import EditUserDataSerializer
-from ..is_admin_role import IsAdminRole
+from ..permissions.is_admin_role import IsAdminRole
+from ..permissions.is_superadmin_role import IsSuperAdminRole
 from ..serializers import CreateNewUserSerializer
 from django.db.models import Q
 
@@ -148,8 +149,12 @@ class DeleteUserApiView(APIView):
 
 
 class CreateNewUserApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated,IsSuperAdminRole]
+
     def post(self,request):
-        try:
+        try: 
+
             serializer = CreateNewUserSerializer(data=request.data)
 
             if not serializer.is_valid():
@@ -170,7 +175,7 @@ class CreateNewUserApiView(APIView):
             if User.objects.filter(Q(email=email) | Q(username=username)).exists():
                 return Response({'error':'El email o username introducidos ya están en uso'},status=409)
 
-            User.objects.create_user(
+            user = User.objects.create_user(
                 first_name=first_name,
                 last_name=last_name,
                 username=username,
@@ -179,7 +184,7 @@ class CreateNewUserApiView(APIView):
                 role=role
             )
 
-            return Response({'success':'Usuario creado con éxito'},status=201)
+            return Response({'success':'Usuario creado con éxito', 'user_id':user.id},status=201)
         
         except Exception as error:
             print(error)
@@ -191,10 +196,11 @@ class CreateNewUserApiView(APIView):
 
 class ChangeRoleUserApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated,IsAdminRole]
+    permission_classes =[IsAuthenticated,IsSuperAdminRole]
     
     def post(self,request,user_id):
         try:
+
             if not str(user_id).isdigit():
                 return Response({'error': 'ID inválido'}, status=400)
 

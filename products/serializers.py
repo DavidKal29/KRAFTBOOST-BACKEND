@@ -112,7 +112,7 @@ class EditProductDataSerializer(serializers.Serializer):
                 value = ' '.join(value.split()).strip()
                 
                 if key == 'name':
-                    value = value.capitalize()
+                    value = value.title()
                 
                 if key == 'description':
                     value = value.title()

@@ -23,6 +23,7 @@ def setup_products(db):
             brand=brand1 if i % 2 == 0 else brand2,
             description='',
             image='',
+            stock=100
         )
     
     return {

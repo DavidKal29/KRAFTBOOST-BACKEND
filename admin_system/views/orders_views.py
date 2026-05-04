@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from accounts.auth_middleware import AuthMiddleware
 from rest_framework.permissions import IsAuthenticated
-from ..is_admin_role import IsAdminRole
+from ..permissions.is_admin_role import IsAdminRole
 from orders.models import Order, OrderDetails
 from orders.serializers import OrderSerializer, FullOrderSerializer, OrderDetailsSerializer
 

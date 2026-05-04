@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from accounts.auth_middleware import AuthMiddleware
 from rest_framework.permissions import IsAuthenticated
-from ..is_admin_role import IsAdminRole
+from ..permissions.is_admin_role import IsAdminRole
 from products.constants import prices, categories
 from products.utils import filter_search_products
 from products.models import Product, Brand, Category
@@ -202,8 +202,7 @@ class EditProductDataApiView(APIView):
                 'stock': validated_data.get('stock'),
                 'description': validated_data.get('description'),
                 'brand_id': validated_data.get('brand_id'),
-                'category_id': validated_data.get('category_id'),
-                
+                'category_id': validated_data.get('category_id'),             
             }
 
             changed = False
