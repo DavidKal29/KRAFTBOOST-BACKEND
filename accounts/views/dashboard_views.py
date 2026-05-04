@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from ..models import User
 from ..auth_middleware import AuthMiddleware
 from rest_framework.permissions import IsAuthenticated
+from kraftboost.settings import COOKIE_SAMESITE
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
@@ -27,6 +28,28 @@ class DashboardApiView(APIView):
             print(error)
 
             return Response({'error':'Error interno en /accounts/dashboard'},status=500)
+
+
+class LogoutApiView(APIView):
+    authentication_classes = [AuthMiddleware]
+    permission_classes =[IsAuthenticated]
+    def get(self,request):
+        try:
+
+            response = Response({'success':'Sesión cerrada con éxito'},status=200)
+
+            response.delete_cookie(
+                'session_token',
+                path='/',
+                samesite=COOKIE_SAMESITE
+            )
+
+            return response
+            
+        except Exception as error:
+            print(error)
+
+            return Response({'error':'Error interno en /accounts/logout'},status=500)
 
 
 class EditUserDataApiView(APIView):
