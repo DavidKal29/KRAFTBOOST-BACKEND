@@ -44,10 +44,6 @@ def auth_client(client, setup):
         'password': '123456789aA$'
     })
 
-    data = response.json()
-    session_token = data['session_token']
-
-    client.credentials(HTTP_AUTHORIZATION=f'Bearer {session_token}')
     return client
 
 

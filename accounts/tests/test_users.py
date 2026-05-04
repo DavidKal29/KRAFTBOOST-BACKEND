@@ -24,25 +24,21 @@ def auth_client(client, create_user):
         'email': 'testemail@gmail.com',
         'password': '123456789aA$'
     })
-
-    data = response.json()
-    session_token = data['session_token']
-
-    client.credentials(HTTP_AUTHORIZATION=f'Bearer {session_token}')
+    
     return client
 
 def test_dashboard(auth_client, create_user):
 
-    #Testear si hay bearer Token (debería dejar entrar sin problemas, 200 OK)
+    # Testear si se puede acceder con cliente logueado (debería dejar entrar sin problemas, 200 OK)
     response = auth_client.get('/accounts/dashboard/')
 
     assert response.status_code == 200
 
-    #Testear si no hay bearer Token (no debería dejar entrar, 403 Forbidden)
+    # Testear si se puede acceder sin cliente (no debería dejar entrar, 403 Forbidden)
 
-    auth_client.credentials()
+    client = APIClient()
 
-    response = auth_client.get('/accounts/dashboard/')
+    response = client.get('/accounts/dashboard/')
 
     assert response.status_code == 403
 

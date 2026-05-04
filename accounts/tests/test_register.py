@@ -25,8 +25,7 @@ def test_register(client,db):
     response = client.post('/accounts/register/',data,format='json')
     assert response.status_code == 201
     
-    data = response.json()
-    assert 'session_token' in data
+    assert 'session_token' in client.cookies
 
 def test_register_password_not_equal(client,db):
     #Se testea con las contraseñas distintas
