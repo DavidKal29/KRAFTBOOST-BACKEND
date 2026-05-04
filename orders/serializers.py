@@ -1,12 +1,15 @@
 from rest_framework import serializers
 from .models import Order, OrderDetails
 from products.models import Product
+from accounts.models import User
 
 class OrderSerializer(serializers.ModelSerializer):
 
+    user_username = serializers.CharField(source='user.username', read_only=True)
+
     class Meta:
         model=Order
-        fields=['id','number','created_at','total_price','status']
+        fields=['id','number','created_at','total_price','status','user_username']
 
 class FullOrderSerializer(serializers.ModelSerializer):
 

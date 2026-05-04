@@ -1,12 +1,16 @@
 from rest_framework import serializers
 from ..models import User
     
-
-
 class UserDataSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door','date_joined']
+        fields = ['id','role', 'first_name', 'last_name', 'email', 'username', 'address', 'city', 'postal_code', 'phone', 'province', 'door','date_joined']
+
+
+class UserInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id','first_name','last_name','username','email','date_joined','role']
     
 
 class EditUserDataSerializer(serializers.Serializer):
@@ -91,7 +95,7 @@ class EditUserAddressSerializer(serializers.Serializer):
 
     door =  serializers.IntegerField(
         min_value=1, 
-        max_value=50, 
+        max_value=999, 
         required=False,
         allow_null=True,
         error_messages={

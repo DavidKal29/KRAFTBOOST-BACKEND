@@ -198,3 +198,6 @@ class UserChangePasswordSerializer(serializers.Serializer):
             raise serializers.ValidationError('Las contraseñas no coinciden')
 
         return data
+
+
+

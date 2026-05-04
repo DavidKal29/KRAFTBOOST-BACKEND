@@ -34,7 +34,8 @@ INSTALLED_APPS = [
     'products',
     'accounts',
     'favorites',
-    'orders'
+    'orders',
+    'admin_system'
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

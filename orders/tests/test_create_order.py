@@ -2,7 +2,7 @@ import pytest
 from rest_framework.test import APIClient
 from accounts.models import User
 from products.models import Category, Brand, Product
-from ..models import Order, OrderDetails
+from orders.models import Order, OrderDetails
 
 @pytest.fixture
 def client():
