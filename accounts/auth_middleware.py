@@ -12,12 +12,8 @@ class AuthMiddleware(BaseAuthentication):
     def authenticate(self, request):
         
         try:
-            auth_header = request.headers.get('Authorization')
-
-            if not auth_header:
-                return None
                 
-            token = auth_header.split(' ')[1]
+            token = request.COOKIES.get('session_token')
 
             decoded = jwt.decode(token,os.getenv('JWT_SECRET_KEY_SESSION'),algorithms=['HS256'])
 
