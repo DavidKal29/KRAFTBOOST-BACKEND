@@ -21,11 +21,11 @@ class UsersApiView(APIView):
             if request.user.role == 'admin':
                 excluded_roles.append('admin')
 
-            userInfo = User.objects.exclude(role__in=excluded_roles)
+            usersInfo = User.objects.exclude(role__in=excluded_roles).order_by('-date_joined')
 
-            userInfoSerializer = UserInfoSerializer(userInfo, many=True)
+            usersInfoSerializer = UserInfoSerializer(usersInfo, many=True)
 
-            return Response({'users':userInfoSerializer.data}, status=200)
+            return Response({'users':usersInfoSerializer.data}, status=200)
         
         except Exception as err:
             print(err)
@@ -46,7 +46,7 @@ class UserDataApiView(APIView):
             if request.user.role == 'admin':
                 excluded_roles.append('admin')
             
-            userData = User.objects.exclude(role__in=excluded_roles).get(id=int(user_id))
+            userData = User.objects.exclude(role__in=excluded_roles).order_by('-created_at').get(id=int(user_id))
 
             userInfoSerializer = UserInfoSerializer(userData)
 
