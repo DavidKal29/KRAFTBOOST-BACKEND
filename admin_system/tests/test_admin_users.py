@@ -41,10 +41,6 @@ def admin_client(create_users):
         'password': '123456789aA$'
     })
 
-    data = response.json()
-    session_token = data['session_token']
-
-    client.credentials(HTTP_AUTHORIZATION=f'Bearer {session_token}')
     return client
 
 
@@ -59,10 +55,6 @@ def normal_client(client, create_users):
         'password': '123456789aA$'
     })
 
-    data = response.json()
-    session_token = data['session_token']
-
-    client.credentials(HTTP_AUTHORIZATION=f'Bearer {session_token}')
     return client
 
 

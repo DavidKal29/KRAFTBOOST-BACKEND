@@ -47,5 +47,4 @@ def test_login(client, create_user):
     # Todos los datos correctos
     response = client.post('/accounts/login/',correct_data)
     assert response.status_code == 200
-    data = response.json()
-    assert 'session_token' in data
+    assert 'session_token' in client.cookies

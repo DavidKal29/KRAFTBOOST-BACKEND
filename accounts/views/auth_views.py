@@ -10,6 +10,7 @@ import jwt
 import os
 from datetime import datetime,timedelta,timezone
 from dotenv import load_dotenv
+from kraftboost.settings import COOKIE_HTTPONLY, COOKIE_SAMESITE, COOKIE_SECURE
 load_dotenv()
 
 class RegisterApiView(APIView):
@@ -52,7 +53,19 @@ class RegisterApiView(APIView):
                 algorithm='HS256'
             )
 
-            return Response({'success':'Cuenta creada con éxito','session_token':session_token},status=201)
+            response = Response({'success':'Cuenta creada con éxito'},status=201)
+
+            response.set_cookie(
+                'session_token',
+                session_token,
+                httponly=COOKIE_HTTPONLY,
+                secure=COOKIE_SECURE,
+                samesite=COOKIE_SAMESITE,
+                path='/',
+                max_age=36000
+            )
+
+            return response
         
         except Exception as error:
             print(error)
@@ -92,7 +105,22 @@ class LoginApiView(APIView):
                         key=os.getenv('JWT_SECRET_KEY_SESSION'),
                         algorithm='HS256'
                     )
-                    return Response({'success':'Sesión iniciada con éxito','session_token':session_token},status=200)
+
+                    
+                    response = Response({'success':'Sesión iniciada con éxito'},status=200)
+                    
+                    response.set_cookie(
+                        'session_token',
+                        session_token,
+                        httponly=COOKIE_HTTPONLY,
+                        secure=COOKIE_SECURE,
+                        samesite=COOKIE_SAMESITE,
+                        path='/',
+                        max_age=36000
+                    )
+
+                    return response
+                
                 else:
                     return Response({'error':'No se han encontrado una cuenta con esas credenciales'},status=404)
                 
