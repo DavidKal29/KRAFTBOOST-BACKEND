@@ -11,10 +11,11 @@ from rest_framework.exceptions import ValidationError
 from .serializers import OrderSerializer, FullOrderSerializer, OrderDetailsSerializer
 from kraftboost.settings import FRONTEND_URL
 from kraftboost.Brevo.MailSender import MailSender
+from accounts.permissions.is_client_role import IsClientRole
 
 class CreateOrderApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated]
+    permission_classes =[IsAuthenticated,IsClientRole]
     def post(self,request):
         try:
             user = request.user
@@ -102,7 +103,7 @@ class CreateOrderApiView(APIView):
 
 class UserOrdersApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated]
+    permission_classes =[IsAuthenticated,IsClientRole]
     def get(self,request):
         try:
             user = request.user
@@ -121,7 +122,7 @@ class UserOrdersApiView(APIView):
 
 class UserFullOrderApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated]
+    permission_classes =[IsAuthenticated,IsClientRole]
     def get(self,request,number):
         try:
             user = request.user
@@ -156,7 +157,7 @@ class UserFullOrderApiView(APIView):
 
 class DeleteUserOrderApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated,IsClientRole]
 
     def delete(self, request, order_id):
         try:

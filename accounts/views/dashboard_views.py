@@ -5,6 +5,7 @@ from ..models import User
 from ..auth_middleware import AuthMiddleware
 from rest_framework.permissions import IsAuthenticated
 from kraftboost.settings import COOKIE_SAMESITE
+from permissions.is_client_role import IsClientRole
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
@@ -119,7 +120,7 @@ class DeleteUserApiView(APIView):
 
 class EditUserAddressApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated]
+    permission_classes =[IsAuthenticated,IsClientRole]
     def post(self,request):
         try:
             serializer = EditUserAddressSerializer(data=request.data)
@@ -166,7 +167,7 @@ class EditUserAddressApiView(APIView):
 
 class DeleteAddressApiView(APIView):
     authentication_classes = [AuthMiddleware]
-    permission_classes =[IsAuthenticated]
+    permission_classes =[IsAuthenticated,IsClientRole]
     def delete(self,request):
         try:
 

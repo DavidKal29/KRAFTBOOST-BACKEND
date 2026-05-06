@@ -46,7 +46,7 @@ class UserDataApiView(APIView):
             if request.user.role == 'admin':
                 excluded_roles.append('admin')
             
-            userData = User.objects.exclude(role__in=excluded_roles).order_by('-created_at').get(id=int(user_id))
+            userData = User.objects.exclude(role__in=excluded_roles).get(id=int(user_id))
 
             userInfoSerializer = UserInfoSerializer(userData)
 
