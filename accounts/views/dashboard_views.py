@@ -5,7 +5,7 @@ from ..models import User
 from ..auth_middleware import AuthMiddleware
 from rest_framework.permissions import IsAuthenticated
 from kraftboost.settings import COOKIE_SAMESITE
-from permissions.is_client_role import IsClientRole
+from ..permissions.is_client_role import IsClientRole
 
 class DashboardApiView(APIView):
     authentication_classes = [AuthMiddleware]
