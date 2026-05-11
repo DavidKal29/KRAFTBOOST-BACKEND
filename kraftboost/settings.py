@@ -1,3 +1,4 @@
+import sys
 from dotenv import load_dotenv
 import os
 from pathlib import Path
@@ -115,7 +116,22 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_CREDENTIALS = True
 
-if DEBUG:
+FRONTEND_URL = ''
+COOKIE_HTTPONLY = True
+COOKIE_SAMESITE = 'Lax'
+COOKIE_SECURE = False
+
+
+# Se usará sqlite en los tets
+if 'pytest' in sys.argv[0] or 'test' in sys.argv:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
+    }
+
+elif DEBUG:
     ALLOWED_HOSTS = []
     
     FRONTEND_URL = os.getenv('LOCAL_FRONTEND_URL')
