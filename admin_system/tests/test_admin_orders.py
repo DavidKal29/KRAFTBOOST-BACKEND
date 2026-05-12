@@ -124,34 +124,34 @@ def test_change_order_status(admin_client, normal_client, create_users):
     incorrect_status = {'new_status':'incorrect status'}
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.post('/admin_system/changeStatusOrder/1',correct_status)
+    response = normal_client.post('/admin_system/changeStatusOrder/1/',correct_status)
     assert response.status_code == 403
 
     # Un admin sí puede cambiar el estado de cualquier pedido
-    response = admin_client.post('/admin_system/changeStatusOrder/1',correct_status)
+    response = admin_client.post('/admin_system/changeStatusOrder/1/',correct_status)
     assert response.status_code == 200
 
     # Si el pedido ya tiene ese estado, no es posible cambiarlo
-    response = admin_client.post('/admin_system/changeStatusOrder/1',correct_status)
+    response = admin_client.post('/admin_system/changeStatusOrder/1/',correct_status)
     assert response.status_code == 400
 
     # Un admin no puede cambiar el estado de un pedido con un estado incorrecto
-    response = admin_client.post('/admin_system/changeStatusOrder/1',incorrect_status)
+    response = admin_client.post('/admin_system/changeStatusOrder/1/',incorrect_status)
     assert response.status_code == 400
 
     # No se puede cambiar el estado de un pedido incorrecto
-    response = admin_client.post('/admin_system/changeStatusOrder/99999',correct_status)
+    response = admin_client.post('/admin_system/changeStatusOrder/99999/',correct_status)
     assert response.status_code == 404
 
 
 def test_get_full_order(admin_client, normal_client, create_users):
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.get('/admin_system/fullOrder/1')
+    response = normal_client.get('/admin_system/fullOrder/1/')
     assert response.status_code == 403
 
     # Un admin puede acceder y ver tanto el pedido como sus detalles
-    response = admin_client.get('/admin_system/fullOrder/1')
+    response = admin_client.get('/admin_system/fullOrder/1/')
     assert response.status_code == 200
     
     data = response.json()
@@ -159,7 +159,7 @@ def test_get_full_order(admin_client, normal_client, create_users):
     assert 'orderDetails' in data
 
     # Un admin no puede ver un pedido que no existe
-    response = admin_client.get('/admin_system/fullOrder/01293845R493')
+    response = admin_client.get('/admin_system/fullOrder/01293845R493/')
     assert response.status_code == 404
 
 
@@ -168,15 +168,15 @@ def test_get_full_order(admin_client, normal_client, create_users):
 def test_delete_order(admin_client, normal_client, create_users):
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.delete('/admin_system/deleteOrder/1')
+    response = normal_client.delete('/admin_system/deleteOrder/1/')
     assert response.status_code == 403
 
     # Un admin puede acceder y borrar un pedido
-    response = admin_client.delete('/admin_system/deleteOrder/1')
+    response = admin_client.delete('/admin_system/deleteOrder/1/')
     assert response.status_code == 200
 
     # Un admin no puede borrar un pedido ya borrado o inexistente
-    response = admin_client.delete('/admin_system/deleteOrder/1')
+    response = admin_client.delete('/admin_system/deleteOrder/1/')
     assert response.status_code == 404
 
 

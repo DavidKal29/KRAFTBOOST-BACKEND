@@ -24,13 +24,13 @@ def setup_product(db):
 def test_product_info(client, setup_product):
     
     # Validar que se obtiene el producto usando su nombre
-    response_correct = client.get('/products/productInfo/Product_Test')
+    response_correct = client.get('/products/productInfo/Product_Test/')
     assert response_correct.status_code == 200
     data = response_correct.json()
     assert 'product' in data
 
     # Validar que no se encuentra un producto cuando el nombre es incorrecto
-    response_incorrect = client.get('/products/productInfo/Incorrect_Product_Name')
+    response_incorrect = client.get('/products/productInfo/Incorrect_Product_Name/')
     assert response_incorrect.status_code == 404
 
     

@@ -76,12 +76,12 @@ def test_delete_favorite(auth_client, setup):
     response = auth_client.post('/favorites/addFavorite/',{'product_id':product.id})
 
     # Borrar producto de favoritos (debería devolver 200 OK)
-    response = auth_client.delete(f'/favorites/deleteFavorite/{product.id}')
+    response = auth_client.delete(f'/favorites/deleteFavorite/{product.id}/')
     assert response.status_code == 200
 
     # Volver a borrar producto de favoritos 
     # (no puede enocntrar eso en la lista de favoritos, debería devolver 404 Not Found)
-    response = auth_client.delete(f'/favorites/deleteFavorite/{product.id}')
+    response = auth_client.delete(f'/favorites/deleteFavorite/{product.id}/')
     assert response.status_code == 404
 
 def test_check_favorite(auth_client, setup):
@@ -89,7 +89,7 @@ def test_check_favorite(auth_client, setup):
     product = setup
 
     # Chequear si el producto está en favoritos sin añadirlo (debería devolver false)
-    response = auth_client.get(f'/favorites/checkFavorite/{product.id}')
+    response = auth_client.get(f'/favorites/checkFavorite/{product.id}/')
     data = response.json()
     
     assert data['is_favorite'] == False
@@ -98,7 +98,7 @@ def test_check_favorite(auth_client, setup):
     response = auth_client.post('/favorites/addFavorite/',{'product_id':product.id})
 
     # Chequear si el producto está en favoritos estando añadido (debería devolver true)
-    response = auth_client.get(f'/favorites/checkFavorite/{product.id}')
+    response = auth_client.get(f'/favorites/checkFavorite/{product.id}/')
     data = response.json()
     
     assert data['is_favorite'] == True

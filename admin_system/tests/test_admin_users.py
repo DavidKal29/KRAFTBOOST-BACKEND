@@ -76,19 +76,19 @@ def test_users(admin_client, normal_client, create_users):
 def test_user_data(admin_client, normal_client, create_users):
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.get('/admin_system/userData/2')
+    response = normal_client.get('/admin_system/userData/2/')
     assert response.status_code == 403
 
     # Un admin puede acceder y ver al usuario
-    response = admin_client.get('/admin_system/userData/2')
+    response = admin_client.get('/admin_system/userData/2/')
     assert response.status_code == 200
 
     # Un admin no puede visualizar usuarios adminsitradores
-    response = admin_client.get('/admin_system/userData/1')
+    response = admin_client.get('/admin_system/userData/1/')
     assert response.status_code == 404
 
     # Si el usuario no existe no es posible obtener sus datos
-    response = admin_client.get('/admin_system/userData/1')
+    response = admin_client.get('/admin_system/userData/1/')
     assert response.status_code == 404
 
 
@@ -102,23 +102,23 @@ def test_edit_user_data(admin_client, normal_client, create_users):
     }
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.post('/admin_system/editUserData/5', new_data)
+    response = normal_client.post('/admin_system/editUserData/5/', new_data)
     assert response.status_code == 403
 
     # Un admin puede cambiar los datos de cualquier usuario cliente
-    response = admin_client.post('/admin_system/editUserData/5', new_data)
+    response = admin_client.post('/admin_system/editUserData/5/', new_data)
     assert response.status_code == 200
 
     # Si intenta cambiarlos otra vez, no puede porque son los mismos datos
-    response = admin_client.post('/admin_system/editUserData/5', new_data)
+    response = admin_client.post('/admin_system/editUserData/5/', new_data)
     assert response.status_code == 400
 
     # Un admin no puede editar los datos de un admin
-    response = admin_client.post('/admin_system/editUserData/1', new_data)
+    response = admin_client.post('/admin_system/editUserData/1/', new_data)
     assert response.status_code == 404
 
     # Tampoco puede cambiar los datos de un usuario inexistente
-    response = admin_client.post('/admin_system/editUserData/100000000000', new_data)
+    response = admin_client.post('/admin_system/editUserData/100000000000/', new_data)
     assert response.status_code == 404
 
 
@@ -126,19 +126,19 @@ def test_edit_user_data(admin_client, normal_client, create_users):
 def test_delete_user(admin_client, normal_client, create_users):
     
     # Un cliente normal no puede acceder aquí
-    response = normal_client.delete('/admin_system/deleteUser/5')
+    response = normal_client.delete('/admin_system/deleteUser/5/')
     assert response.status_code == 403
 
     # Un admin puede acceder y borrar a un usuario
-    response = admin_client.delete('/admin_system/deleteUser/5')
+    response = admin_client.delete('/admin_system/deleteUser/5/')
     assert response.status_code == 200
 
     # Un admin no puede borrar un usuario ya borrado o inexistente
-    response = admin_client.delete('/admin_system/deleteUser/5')
+    response = admin_client.delete('/admin_system/deleteUser/5/')
     assert response.status_code == 404
 
     # Un admin no puede borrar usuarios administradores
-    response = admin_client.delete('/admin_system/deleteUser/1')
+    response = admin_client.delete('/admin_system/deleteUser/1/')
     assert response.status_code == 404
 
     

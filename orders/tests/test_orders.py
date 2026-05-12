@@ -88,7 +88,7 @@ def test_get_full_order(auth_client, setup):
 
     # Si el número de pedido coincide con un pedido existente, 
     # obtendremos el pedido entero con sus detalles 
-    response = auth_client.get('/orders/userFullOrder/1')
+    response = auth_client.get('/orders/userFullOrder/1/')
     assert response.status_code == 200
 
     data = response.json()
@@ -98,27 +98,27 @@ def test_get_full_order(auth_client, setup):
 
     # Si el número de pedido no coincide con un pedido existente, 
     # el servidor no podrá encontrar ese pedido
-    response = auth_client.get('/orders/userFullOrder/1000000000')
+    response = auth_client.get('/orders/userFullOrder/1000000000/')
     assert response.status_code == 404
 
 
 def test_delete_user_order(auth_client, setup):
     
     # En principio el pedido existe
-    response = auth_client.get('/orders/userFullOrder/1')
+    response = auth_client.get('/orders/userFullOrder/1/')
     assert response.status_code == 200
 
 
     # Si lo eliminamos usando su id, este se elimina
-    response = auth_client.delete('/orders/deleteUserOrder/1')
+    response = auth_client.delete('/orders/deleteUserOrder/1/')
     assert response.status_code == 200
 
     # Ya no podemos encontrar ese pedido
-    response = auth_client.get('/orders/userFullOrder/1')
+    response = auth_client.get('/orders/userFullOrder/1/')
     assert response.status_code == 404
 
     # Si intentamos eliminar un pedido inexistente, no se podrá
-    response = auth_client.delete('/orders/deleteUserOrder/1')
+    response = auth_client.delete('/orders/deleteUserOrder/1/')
     assert response.status_code == 404
 
     

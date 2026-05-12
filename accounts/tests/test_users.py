@@ -117,4 +117,15 @@ def test_edit_and_delete_address(auth_client, create_user):
     assert response.status_code == 400
 
 
-    
+def test_logout(auth_client):
+    # Hacer logout
+    response = auth_client.get('/accounts/logout/')
+
+    assert response.status_code == 200
+
+    # Una vez cerrada la sesión, jamás se podrá acceder a otras rutas
+    response = auth_client.get('/accounts/logout/')
+    assert response.status_code == 403
+
+    response = auth_client.get('/accounts/dashboard/')
+    assert response.status_code == 403
