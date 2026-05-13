@@ -152,10 +152,14 @@ class ProductFiltersApiView(APIView):
 class ProductInfoApiView(APIView):
     def get(self,request,product_name):
         try:
-            product = Product.objects.filter(name=product_name).first()
+            if not hasattr(request.user, 'role') or request.user.role not in ['admin','superadmin']:
+                product = Product.objects.filter(name=product_name,active=True).first()
+            else:
+                product = Product.objects.filter(name=product_name).first()
 
             if not product:
                 return Response({'error':'No se han encontrado ningún producto con ese nombre'}, status=404)
+            
             
             productSerializer = ProductInfoSerializer(product)
             
