@@ -11,9 +11,11 @@ import os
 from datetime import datetime,timedelta,timezone
 from dotenv import load_dotenv
 from kraftboost.settings import COOKIE_HTTPONLY, COOKIE_SAMESITE, COOKIE_SECURE
+from ..permissions.is_not_authenticated import IsNotAuthenticated
 load_dotenv()
 
 class RegisterApiView(APIView):
+    permission_classes = [IsNotAuthenticated]
     def post(self,request):
         try:
             serializer = UserRegisterSerializer(data=request.data)
@@ -76,6 +78,7 @@ class RegisterApiView(APIView):
 
 
 class LoginApiView(APIView):
+    permission_classes = [IsNotAuthenticated]
     def post(self,request):
         try:
             serializer = UserLoginSerializer(data=request.data)
@@ -135,6 +138,7 @@ class LoginApiView(APIView):
 
 
 class ForgotPasswordApiView(APIView):
+    permission_classes = [IsNotAuthenticated]
     def post(self,request):
         try:
             serializer = UserForgotPasswordSerializer(data=request.data)
@@ -179,6 +183,7 @@ class ForgotPasswordApiView(APIView):
         
 
 class ChangePasswordApiView(APIView):
+    permission_classes = [IsNotAuthenticated]
     def post(self,request,token):
         try:
             serializer = UserChangePasswordSerializer(data=request.data)
