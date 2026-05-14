@@ -2,7 +2,6 @@ from .brevo import api_instance
 import sib_api_v3_sdk
 from sib_api_v3_sdk.rest import ApiException
 from dotenv import load_dotenv
-from products.models import Product
 import os
 
 load_dotenv()
@@ -62,7 +61,7 @@ class MailSender:
 
     # Método para confirmar el pedido
     @classmethod
-    def confirm_order(cls, user, order, cart, FRONTEND_URL):
+    def confirm_order(cls, user, order, products, FRONTEND_URL):
 
         #Asunto del correo
         subject = f'🛒 Tu pedido N-{order.number} está en camino!'
@@ -72,15 +71,13 @@ class MailSender:
 
         #Construimos los productos en una tabla
         products_html = ''
-        for item in cart:
-
-            product = Product.objects.get(id=item['id'])
+        for p in products:
             
             products_html += f'''
                 <tr style="border-bottom:1px solid #ddd;">
-                    <td style="padding: 8px 12px;">{product.name}</td>
-                    <td style="padding: 8px 12px; text-align: center;">{item['quantity']}</td>
-                    <td style="padding: 8px 12px; text-align: right;">{product.price * item['quantity']} €</td>
+                    <td style="padding: 8px 12px;">{p['product'].name}</td>
+                    <td style="padding: 8px 12px; text-align: center;">{p['quantity']}</td>
+                    <td style="padding: 8px 12px; text-align: right;">{p['product'].price * p['quantity']} €</td>
                 </tr>
             '''
 

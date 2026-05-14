@@ -10,7 +10,7 @@ from django.db.models import F
 from rest_framework.exceptions import ValidationError
 from .serializers import OrderSerializer, FullOrderSerializer, OrderDetailsSerializer
 from kraftboost.settings import FRONTEND_URL
-from kraftboost.Brevo.MailSender import MailSender
+from .tasks import task_confirm_order
 from accounts.permissions.is_client_role import IsClientRole
 
 class CreateOrderApiView(APIView):
@@ -80,7 +80,7 @@ class CreateOrderApiView(APIView):
                 order.total_price = total_price
                 order.save()
 
-                MailSender.confirm_order(user,order,cart,FRONTEND_URL)
+                task_confirm_order.delay(user.id,order.id,cart,FRONTEND_URL)
 
                 return Response({'success':f'Pedido con número {order.number} creado con éxito'},status=201)
 
