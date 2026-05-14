@@ -125,9 +125,15 @@ COOKIE_SECURE = False
 REDIS_URL = os.getenv('REDIS_URL','redis://localhost:6379')
 CELERY_BROKER_URL = REDIS_URL
 
+TESTING = 'pytest' in sys.argv[0] or 'test' in sys.argv
+
+CELERY_TASK_ALWAYS_EAGER = TESTING
+CELERY_TASK_EAGER_PROPAGATES = TESTING
+SEND_EMAILS = not TESTING
+
 
 # Se usará sqlite en los tests
-if 'pytest' in sys.argv[0] or 'test' in sys.argv:
+if TESTING:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -135,6 +141,7 @@ if 'pytest' in sys.argv[0] or 'test' in sys.argv:
         }
     }
 
+    
 elif DEBUG:
     ALLOWED_HOSTS = []
     
@@ -143,10 +150,6 @@ elif DEBUG:
     CORS_ALLOWED_ORIGINS = [FRONTEND_URL]
 
     DATABASES = LOCAL_DATABASES
-
-    COOKIE_HTTPONLY = True
-    COOKIE_SAMESITE = 'Lax'
-    COOKIE_SECURE = False
 
 else:
     FRONTEND_URL = os.getenv('PRODUCTION_FRONTEND_URL')
@@ -157,6 +160,6 @@ else:
 
     DATABASES = PRODUCTION_DATABASES
 
-    COOKIE_HTTPONLY = True
-    COOKIE_SAMESITE = 'Lax'
-    COOKIE_SECURE = True
+COOKIE_HTTPONLY = True
+COOKIE_SAMESITE = 'Lax'
+COOKIE_SECURE = not DEBUG

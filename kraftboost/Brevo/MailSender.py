@@ -3,6 +3,7 @@ import sib_api_v3_sdk
 from sib_api_v3_sdk.rest import ApiException
 from dotenv import load_dotenv
 import os
+from kraftboost.settings import SEND_EMAILS
 
 load_dotenv()
 
@@ -21,11 +22,13 @@ class MailSender:
             subject=subject
         )
 
-        try:
-            api_instance.send_transac_email(send_smtp_email)
-            print("Correo enviado correctamente a {}".format(to_email))
-        except ApiException as e:
-            print("Error al enviar correo:", e)
+        if SEND_EMAILS:
+            try:
+                api_instance.send_transac_email(send_smtp_email)
+                print("Correo enviado correctamente a {}".format(to_email))
+            
+            except ApiException as e:
+                print("Error al enviar correo:", e)
 
 
     # Metodo para enviar email de recuperación
