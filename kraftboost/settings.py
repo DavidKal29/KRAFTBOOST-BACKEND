@@ -121,8 +121,12 @@ COOKIE_HTTPONLY = True
 COOKIE_SAMESITE = 'Lax'
 COOKIE_SECURE = False
 
+# Url de redis y conexión con celery
+REDIS_URL = os.getenv('REDIS_URL','redis://localhost:6379')
+CELERY_BROKER_URL = REDIS_URL
 
-# Se usará sqlite en los tets
+
+# Se usará sqlite en los tests
 if 'pytest' in sys.argv[0] or 'test' in sys.argv:
     DATABASES = {
         "default": {
