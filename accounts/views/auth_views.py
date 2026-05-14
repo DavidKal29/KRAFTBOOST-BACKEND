@@ -2,10 +2,9 @@ from rest_framework.views import APIView
 from ..serializers.auth_serializers import UserRegisterSerializer, UserLoginSerializer, UserForgotPasswordSerializer, UserChangePasswordSerializer
 from rest_framework.response import Response
 from ..models import User
-from django.contrib.auth.hashers import make_password, check_password
 from django.db.models import Q
 from kraftboost.settings import FRONTEND_URL
-from kraftboost.Brevo.MailSender import MailSender
+from ..tasks import task_reset_password, task_password_changed
 import jwt
 import os
 from datetime import datetime,timedelta,timezone
@@ -168,10 +167,10 @@ class ForgotPasswordApiView(APIView):
 
                 User.objects.filter(email=email).update(recuperation_token=token)
 
-                MailSender.reset_password_message(email,token,FRONTEND_URL)
+                task_reset_password.delay(email,token,FRONTEND_URL)
 
 
-                return Response({'success':'Email enviado con éxito'},status=200)
+                return Response({'success':'Si el email existe, recibirás instrucciones'},status=200)
                 
             return Response({'error':'El email introducido no está registrado'},status=404)
 
@@ -222,7 +221,7 @@ class ChangePasswordApiView(APIView):
             user_exists.recuperation_token = ''
             user_exists.save()
 
-            MailSender.password_changed(email)
+            task_password_changed.delay(email)
 
             return Response({'success':'Contraseña cambiada con éxito'}, status=200)
 
